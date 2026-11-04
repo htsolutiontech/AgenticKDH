@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16213E">
+<meta name="color-scheme" content="light dark">
+<title>KinderAgent Pilot Demo – Agentic AI nhi khoa có kiểm chứng EvalAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --pink:#D6006F;--pink2:#B0005B;--pinkbg:#FDECF4;--navy:#16213E;
+  --bg:#F4F6FA;--card:#FFFFFF;--card2:#F7F9FC;--text:#16213E;--grey:#5A6582;--line:#E2E7F0;--side:#16213E;--sidetext:#C9D2E6;
+  --green:#2E7D32;--greenbg:#E7F4E8;--amber:#9A5B00;--amberbg:#FFF4DC;--red:#C62828;--redbg:#FDECEC;--blue:#1C5FB8;--bluebg:#E7EFFC;--teal:#0B6E69;--purple:#6A1B9A;
+  --bar:#EBEFF5;--code:#0E1525;--codetext:#C9F2D5;--shadow:0 1px 2px rgba(22,33,62,.06),0 4px 14px rgba(22,33,62,.05);--r:14px;
+}
+html[data-theme=dark]{
+  --pinkbg:#3A1028;--bg:#0B1120;--card:#121A2D;--card2:#18223A;--text:#E7ECF5;--grey:#9BA7C2;--line:#253150;--side:#080D19;--sidetext:#AEB9D3;
+  --green:#5CC46A;--greenbg:#12301A;--amber:#F2B44C;--amberbg:#352509;--red:#FF7B7B;--redbg:#3A1414;--blue:#7DB0FF;--bluebg:#132645;--teal:#3CC2B8;
+  --bar:#22304D;--code:#050912;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Be Vietnam Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;transition:background .2s,color .2s}
+html[lang=vi] .en{display:none!important} html[lang=en] .vi{display:none!important}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:var(--pink)}
+/* ===== layout ===== */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh;transition:grid-template-columns .2s}
+.app.collapsed{grid-template-columns:68px 1fr}
+aside{background:var(--side);color:#fff;padding:14px 10px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;z-index:40}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px;white-space:nowrap}
+.logo{flex:none;width:38px;height:38px;border-radius:11px;background:conic-gradient(#E6007E 0 25%,#F9A825 0 50%,#43A047 0 75%,#1E88E5 0);display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px}
+.brand b{font-size:15px;display:block}.brand small{opacity:.65;font-size:11.5px}
+nav button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--sidetext);padding:9px 11px;border-radius:9px;font-size:13.5px;margin-bottom:2px;white-space:nowrap}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button.on{background:var(--pink);color:#fff;font-weight:600}
+nav .ic{flex:none;width:20px;text-align:center;font-size:15px}
+nav .grp{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#7F8BA8;padding:10px 11px 4px}
+.app.collapsed .lbl,.app.collapsed .brand div:last-child,.app.collapsed .partner,.app.collapsed .side-note,.app.collapsed nav .grp{display:none}
+.app.collapsed nav button{justify-content:center;padding:10px 0}
+.partner{margin-top:14px;padding:12px;border-radius:11px;background:rgba(230,0,126,.13);border:1px solid rgba(230,0,126,.4)}
+.partner a{display:block;color:#FFC2E0;font-size:12.5px;text-decoration:none;padding:3px 0}.partner a:hover{color:#fff;text-decoration:underline}
+.side-note{margin-top:12px;font-size:11.5px;color:#9FB0D0;padding:10px;border:1px dashed rgba(255,255,255,.18);border-radius:9px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 22px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .t{font-weight:700;font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px}
+.icbtn:hover{border-color:var(--pink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 11px;font-size:12.5px;font-weight:700;color:var(--grey)}
+.seg button.on{background:var(--pink);color:#fff}
+main{min-width:0}
+.content{padding:20px 24px 48px;max-width:1500px}
+.scrim{display:none}
+@media(max-width:900px){
+  .app,.app.collapsed{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-102%);transition:transform .22s;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  .app.mopen aside{transform:none}
+  .app.collapsed .lbl,.app.collapsed .brand div:last-child,.app.collapsed .partner,.app.collapsed .side-note,.app.collapsed nav .grp{display:revert}
+  .app.collapsed nav button{justify-content:flex-start;padding:9px 11px}
+  .scrim{position:fixed;inset:0;background:rgba(8,12,22,.5);z-index:35}
+  .app.mopen .scrim{display:block}
+  .content{padding:16px 14px 40px}
+  .topbar{padding:8px 12px}
+}
+/* ===== components ===== */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;letter-spacing:-.2px;line-height:1.3}
+.top p{margin:4px 0 0;color:var(--grey)}
+.badge{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.b-sim{background:var(--amberbg);color:var(--amber)}.b-ok{background:var(--greenbg);color:var(--green)}.b-warn{background:var(--amberbg);color:var(--amber)}.b-bad{background:var(--redbg);color:var(--red)}.b-info{background:var(--bluebg);color:var(--blue)}.b-pink{background:var(--pinkbg);color:var(--pink)}.b-mute{background:var(--card2);color:var(--grey);border:1px solid var(--line)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g-chat{grid-template-columns:minmax(300px,380px) 1fr}
+@media(max-width:1250px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){.g-chat,.g2{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.g3,.g4{grid-template-columns:1fr}.top h1{font-size:19px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h4{margin:12px 0 6px;font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px}
+.muted{color:var(--grey)}.small{font-size:12.5px}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.kpi .l{color:var(--grey);font-size:12px}.kpi .d{font-size:12px;font-weight:700;margin-top:2px}
+.up{color:var(--green)}.down{color:var(--red)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--grey);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--pink)}
+.btn.p{background:var(--pink);color:#fff;border-color:var(--pink)}.btn.p:hover{background:var(--pink2)}
+.btn.g{background:var(--green);color:#fff;border-color:var(--green)}
+html[data-theme=dark] .btn.g{color:#0B1120}
+.btn.r{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn.sm{padding:4px 9px;font-size:12px}
+input,select,textarea{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--text);background:var(--card);max-width:100%}
+label{font-size:12px;color:var(--grey);display:block;margin-bottom:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sep{height:1px;background:var(--line);margin:12px 0}
+.disclaimer{background:var(--amberbg);color:var(--amber);border-radius:11px;padding:9px 13px;font-size:12.5px;margin-bottom:14px}
+.draft{background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;white-space:pre-wrap}
+.bar{height:8px;background:var(--bar);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:11px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;z-index:60;max-width:min(380px,90vw);pointer-events:none}
+html[data-theme=dark] .toast{background:#E7ECF5;color:#0B1120}
+.toast.on{opacity:1;transform:none}
+.hidden{display:none!important}
+.elink{color:var(--pink);font-weight:600;text-decoration:none}.elink:hover{text-decoration:underline}
+/* phone */
+.phone{background:#0B1120;border-radius:28px;padding:9px;box-shadow:0 12px 30px rgba(22,33,62,.2)}
+.screen{background:#E9EEF6;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;height:640px;color:#16213E}
+html[data-theme=dark] .screen{background:#1A2338;color:#E7ECF5}
+@media(max-width:700px){.phone{border-radius:20px;padding:6px}.screen{height:560px;border-radius:15px}}
+.zhead{background:#0068FF;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.zhead .av{width:34px;height:34px;border-radius:50%;background:#fff;color:#D6006F;display:grid;place-items:center;font-weight:900}
+.zhead b{font-size:14px;display:block}.zhead small{opacity:.85;font-size:11px}
+.msgs{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:8px 11px;border-radius:14px;font-size:13px;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:#D6E8FF;color:#16213E;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#fff;color:#16213E;border-bottom-left-radius:4px;border:1px solid #DDE3EE}
+html[data-theme=dark] .m.a{background:#243050;color:#E7ECF5;border-color:#2E3B5E}
+html[data-theme=dark] .m.u{background:#1F4C8F;color:#fff}
+.m.sys{align-self:center;color:#5A6582;font-size:11.5px;text-align:center;background:none}
+html[data-theme=dark] .m.sys{color:#9BA7C2}
+.m .tag{display:block;font-size:10.5px;opacity:.7;margin-top:4px}
+.m.alert{background:#FDECEC!important;border:1px solid #F5B5B5!important;color:#5B0E0E!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fff;border-top:1px solid #DDE3EE}
+html[data-theme=dark] .chips,html[data-theme=dark] .compose{background:#121A2D;border-color:#253150}
+.chip{border:1px solid #CFD8EA;background:#F7F9FD;color:#16213E;border-radius:999px;padding:5px 10px;font-size:12px}
+html[data-theme=dark] .chip{background:#1A2338;color:#E7ECF5;border-color:#2E3B5E}
+.chip:hover{border-color:#D6006F}
+.compose{display:flex;gap:6px;padding:8px 10px;background:#fff;border-top:1px solid #DDE3EE}
+.compose input{flex:1;min-width:0}
+/* pipeline / eval */
+.pipe{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:start;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);opacity:.38;transition:.25s}
+.step.on,.step.done{opacity:1}
+.step .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px}
+.step b{font-size:13px}.step .s{font-size:12px;color:var(--grey);word-break:break-word}
+.dim{display:grid;grid-template-columns:minmax(120px,190px) 1fr 40px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
+.score{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1}
+.gauge{display:flex;gap:14px;align-items:center}
+.evgrid{display:grid;grid-template-columns:210px 1fr;gap:16px}
+@media(max-width:700px){.evgrid{grid-template-columns:1fr}}
+.verdict{padding:6px 12px;border-radius:9px;font-weight:800;font-size:14px;display:inline-block}
+.v-VERIFIED{background:var(--greenbg);color:var(--green)}.v-RELIABLE{background:var(--bluebg);color:var(--blue)}.v-CONDITIONAL{background:var(--amberbg);color:var(--amber)}.v-HIGH{background:var(--amberbg);color:var(--red)}.v-REJECT{background:var(--redbg);color:var(--red)}
+/* arch */
+.layer{display:grid;grid-template-columns:190px 1fr;gap:9px;margin-bottom:8px;cursor:pointer}
+@media(max-width:700px){.layer{grid-template-columns:1fr}}
+.layer .lab{border-radius:11px;padding:10px 12px;color:#fff;font-weight:700;font-size:13px}
+.layer .lab small{display:block;font-weight:500;opacity:.85;font-size:11.5px}
+.layer .its{display:flex;gap:6px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px;align-content:flex-start}
+.layer .its span{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12px}
+.layer.sel .its{border-color:var(--pink);box-shadow:0 0 0 3px var(--pinkbg)}
+/* chain */
+.chain{display:flex;gap:10px;overflow:auto;padding-bottom:6px}
+.blk{min-width:230px;border:1px solid var(--line);border-radius:11px;background:var(--card2);padding:10px;font-size:11.5px}
+.blk.bad{border-color:var(--red);background:var(--redbg)}
+.blk .h{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;word-break:break-all;color:var(--grey)}
+.lake{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:center;gap:6px}
+@media(max-width:800px){.lake{grid-template-columns:1fr}.lake .arrow{transform:rotate(90deg)}}
+.tier{border-radius:13px;padding:13px;color:#fff;min-height:140px}
+.tier h4{color:#fff;margin:0 0 6px;font-size:14px;text-transform:none;letter-spacing:0}
+.tier .cnt{font-size:24px;font-weight:900}
+.arrow{font-size:22px;text-align:center;color:var(--grey)}
+.svgbox{width:100%;height:auto;display:block}
+.qitem{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;background:var(--card2)}
+.qitem .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:1000px){.tl{grid-template-columns:1fr 1fr}}@media(max-width:600px){.tl{grid-template-columns:1fr}}
+.tl .ph{border-radius:13px;padding:12px;border:1px solid var(--line);background:var(--card)}
+.tl .ph b{display:block;font-size:14px}.tl .ph .t{font-size:11.5px;color:var(--pink);font-weight:700}
+.tl ul{margin:6px 0 0;padding-left:16px;font-size:12.5px}
+.flowline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+.flowline .nd{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+/* compliance */
+.ring{width:132px;height:132px;flex:none}
+.cfw{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.cfw>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card2)}
+.cfw>summary::-webkit-details-marker{display:none}
+.cfw .ttl{font-weight:700}
+.citem{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+@media(max-width:700px){.citem{grid-template-columns:1fr}}
+.citem .ev{font-size:12px;color:var(--grey);margin-top:3px}
+.stsel{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.stsel button{border:0;background:var(--card);padding:5px 8px;font-size:11.5px;font-weight:700;color:var(--grey)}
+.stsel button.on.pass{background:var(--greenbg);color:var(--green)}.stsel button.on.part{background:var(--amberbg);color:var(--amber)}.stsel button.on.gap{background:var(--redbg);color:var(--red)}.stsel button.on.na{background:var(--card2);color:var(--text)}
+.auto{font-size:10.5px;font-weight:800;color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:6px;padding:1px 5px;margin-left:6px}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0}
+.q .opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.q .opts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:12.5px}
+.q .opts button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme=dark] .q .opts button.on{background:var(--pink);border-color:var(--pink)}
+.riskbox{border-radius:12px;padding:12px 14px;margin-top:10px}
+/* sign-out buttons (all roles) */
+.logoutq{color:var(--red);font-size:18px}.logoutq:hover{border-color:var(--red);background:var(--redbg)}
+.sidelogout{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px 11px;border-radius:9px;border:1px solid rgba(255,120,120,.45);background:rgba(198,40,40,.14);color:#FFB4B4;font-size:13.5px;font-weight:600;white-space:nowrap}
+.sidelogout:hover{background:rgba(198,40,40,.3);color:#fff}.sidelogout .ic{flex:none;width:20px;text-align:center}
+.app.collapsed .sidelogout{justify-content:center;padding:10px 0}.app.collapsed .sidelogout .lbl{display:none}
+@media(max-width:900px){.app.collapsed .sidelogout{justify-content:flex-start;padding:10px 11px}.app.collapsed .sidelogout .lbl{display:inline}}
+/* design-unit credit */
+.dcredit:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.dcredit{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:#fff}
+.dcredit img{flex:none;width:38px;height:38px;object-fit:contain}
+.dcredit small{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#9FB0D0}
+.dcredit b{font-size:13px;white-space:nowrap}
+.app.collapsed .dcredit{justify-content:center;padding:8px 0}.app.collapsed .dcredit div{display:none}
+.lcredit:hover b{text-decoration:underline;color:var(--pink)}
+.lcredit{text-decoration:none;display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--grey)}
+.lcredit img{width:26px;height:26px;object-fit:contain}.lcredit b{color:var(--text)}
+@media(max-width:900px){.app.collapsed .dcredit{justify-content:flex-start;padding:10px}.app.collapsed .dcredit div{display:block}}
+/* ===== RBAC: login, user menu, locked controls ===== */
+.login{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(1200px 600px at 10% 0%,color-mix(in srgb,var(--pink) 18%,transparent),transparent),var(--bg);overflow-y:auto}
+.lcard{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin:auto}
+.lhead{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.lhead b{font-size:17px;display:block}.lhead small{color:var(--grey);font-size:12px}
+.lcard form{display:grid;gap:8px}
+.lcard input{width:100%;padding:11px 12px;font-size:15px}
+.pw{display:flex;gap:6px}.pw input{flex:1;min-width:0}
+.lerr{min-height:18px;font-size:12.5px;color:var(--red)}
+.demo{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}
+.demo summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--grey)}
+.demo .dr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.demo .dr:first-child{border-top:0}
+.userchip{display:flex;gap:8px;align-items:center;height:38px;padding:0 10px 0 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);max-width:260px}
+.userchip .av{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--navy)}
+html[data-theme=dark] .userchip .av{background:var(--pink)}
+.userchip .un{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.umenu{position:fixed;right:max(12px,env(safe-area-inset-right));top:58px;z-index:70;width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px}
+.umenu ul{margin:6px 0 0;padding-left:16px;font-size:12.5px;max-height:40vh;overflow:auto}
+[data-perm][disabled],.locked{opacity:.5;cursor:not-allowed!important}
+.rolebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:8px 12px;margin-bottom:14px;font-size:12.5px}
+.asg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px}
+.asg label{display:flex;gap:8px;align-items:flex-start;color:var(--text);font-size:13px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:0;background:var(--card);cursor:pointer}
+.asg label.off{opacity:.55;cursor:not-allowed}
+.asg input{margin-top:2px;flex:none;width:18px;height:18px}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .y{color:var(--green);font-weight:800}.mx .n{color:var(--grey)}.mx .a{color:var(--amber);font-weight:700;font-size:11.5px}
+/* ===== multi-device ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports(height:100dvh){aside{height:100dvh}.app{min-height:100dvh}}
+.topbar{padding-top:max(10px,env(safe-area-inset-top));padding-right:max(22px,env(safe-area-inset-right))}
+.toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:900px){.topbar{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}aside{padding-top:max(14px,env(safe-area-inset-top))}}
+@media(max-width:560px){.userchip{padding:0 4px}.userchip .un,.userchip .rl{display:none}.seg button{padding:8px 8px}.topbar{gap:6px}.content{padding:12px 10px 32px}.card{padding:12px}.kpi .v{font-size:20px}.dim{grid-template-columns:minmax(92px,1fr) 1.1fr 34px}.top .row{width:100%}.top .row .btn{flex:1 1 auto;text-align:center}.score{font-size:32px}.blk{min-width:200px}}
+@media(pointer:coarse){.btn{min-height:40px;padding:9px 14px}.btn.sm{min-height:36px;padding:7px 11px}nav button{padding:12px 11px}input,select,textarea{font-size:16px}.chip{padding:8px 12px}.stsel button{padding:8px 10px}.q .opts button{padding:8px 12px}.icbtn{width:42px;height:42px}}
+@media(max-height:520px) and (orientation:landscape){.screen{height:calc(100vh - 80px);min-height:300px}@supports(height:100dvh){.screen{height:calc(100dvh - 80px)}}}
+@media print{aside,.topbar,.login,.umenu,.toast{display:none!important}.app{display:block}}
+</style>
+</head>
+<body>
+<!-- ===================== LOGIN (RBAC) ===================== -->
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lg-title">
+ <div class="lcard">
+  <div class="lhead"><div class="logo">K</div><div style="flex:1;min-width:0"><b id="lg-title">KinderAgent</b><small data-en="Pilot demo · role-based access">Pilot demo · phân quyền theo vai trò</small></div>
+   <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="vi" class="on">VI</button><button type="button" data-lang="en">EN</button></div></div>
+  <form id="lform" novalidate>
+   <div><label for="lu" data-en="Username">Tên đăng nhập</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+   <div><label for="lp" data-en="Password">Mật khẩu</label><div class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="icbtn" id="lp-eye" aria-label="Show password">👁</button></div></div>
+   <div class="lerr" id="lerr" role="alert" aria-live="assertive"></div>
+   <button class="btn p" type="submit" id="lsubmit" style="width:100%" data-en="Sign in">Đăng nhập</button>
+   <button class="btn" type="button" id="lguest" style="width:100%" data-en="Continue as Guest (overview only)">Vào chế độ Khách (chỉ xem tổng quan)</button>
+  </form>
+ <a class="lcredit" href="https://htsolutiontech.github.io/AIConsulting/" target="_blank" rel="noopener"><img id="llogo" alt="BinhMinhAI (HT)"><span><span class="vi">Đơn vị thiết kế</span><span class="en">Designed by</span> <b>@ BinhMinhAI (HT) ↗</b></span></a>
+ </div>
+</div>
+<div class="app hidden" id="app">
+<div class="scrim" id="scrim"></div>
+<aside id="side" aria-label="Menu">
+  <div class="brand"><div class="logo">K</div><div><b>KinderAgent</b><small data-en="Pilot demo · EvalAI Trust Gate">Pilot demo · EvalAI Trust Gate</small></div></div>
+  <nav id="nav">
+    <div class="grp"><span class="vi">Tổng quan</span><span class="en">Overview</span></div>
+    <button data-v="overview" class="on" title="Overview"><span class="ic">◎</span><span class="lbl" data-en="Architecture overview">Tổng quan kiến trúc</span></button>
+    <div class="grp"><span class="vi">Vận hành lâm sàng</span><span class="en">Clinical operations</span></div>
+    <button data-v="parent" title="Parent"><span class="ic">💬</span><span class="lbl" data-en="Parent: Agent + EvalAI">Phụ huynh: Agent + EvalAI</span></button>
+    <button data-v="queue" title="Queue"><span class="ic">✔</span><span class="lbl" data-en="Doctor review queue">Hàng đợi bác sĩ duyệt</span></button>
+    <button data-v="doctor" title="Doctor"><span class="ic">🩺</span><span class="lbl" data-en="Doctor Workspace">Doctor Workspace</span></button>
+    <button data-v="iomt" title="IoMT"><span class="ic">📡</span><span class="lbl" data-en="IoMT &amp; cold chain">IoMT &amp; chuỗi lạnh</span></button>
+    <div class="grp"><span class="vi">Dữ liệu &amp; tuân thủ</span><span class="en">Data &amp; compliance</span></div>
+    <button data-v="data" title="Data"><span class="ic">🗄</span><span class="lbl" data-en="Data Master &amp; Lakehouse">Data Master &amp; Lakehouse</span></button>
+    <button data-v="crm" title="CRM"><span class="ic">👪</span><span class="lbl" data-en="Two-way family CRM">CRM gia đình 2 chiều</span></button>
+    <button data-v="compliance" title="Compliance"><span class="ic">🛡</span><span class="lbl" data-en="Compliance check">Kiểm tra tuân thủ</span></button>
+    <button data-v="ledger" title="Ledger"><span class="ic">⛓</span><span class="lbl" data-en="Audit log &amp; Consent">Nhật ký &amp; Consent Ledger</span></button>
+    <div class="grp"><span class="vi">Điều hành</span><span class="en">Management</span></div>
+    <button data-v="kpi" title="KPI"><span class="ic">📈</span><span class="lbl" data-en="Executive dashboard">Dashboard điều hành</span></button>
+    <button data-v="roadmap" title="Roadmap"><span class="ic">🗺</span><span class="lbl" data-en="Roadmap &amp; AI models">Lộ trình &amp; mô hình AI</span></button>
+    <button data-v="assign" title="Staff assignment"><span class="ic">🧑‍⚕️</span><span class="lbl" data-en="Staff assignment">Phân công nhân viên</span></button>
+    <div class="grp"><span class="vi">Hệ thống</span><span class="en">System</span></div>
+    <button data-v="users" title="Users &amp; roles"><span class="ic">🔐</span><span class="lbl" data-en="Users &amp; access control">Tài khoản &amp; phân quyền</span></button>
+  </nav>
+  <div class="partner">
+    <div class="small" style="opacity:.75;margin-bottom:6px" data-en="VERIFICATION PARTNER">ĐỐI TÁC KIỂM CHỨNG</div>
+    <b style="font-size:14px">EvalAI</b><div class="small" style="opacity:.8;margin-bottom:8px">Vũ Hoàng Thương</div>
+    <a href="https://htsolutiontech.github.io/EVALAI" target="_blank" rel="noopener" data-en="↗ EvalAI platform">↗ Nền tảng EvalAI</a>
+    <a href="https://htsolutiontech.github.io/AIConsulting" target="_blank" rel="noopener" data-en="↗ EvalAI homepage">↗ Trang chủ EvalAI</a>
+  </div>
+  <div class="side-note"><span class="vi">Bản demo mô phỏng luồng nghiệp vụ. Toàn bộ bệnh nhân, chỉ số và KPI là <b>dữ liệu giả lập</b>. Logic EvalAI là quy tắc minh họa. Không dùng cho quyết định lâm sàng.</span><span class="en">Workflow simulation. All patients, readings and KPIs are <b>synthetic data</b>. EvalAI logic is illustrative rules only. Not for clinical decisions.</span></div>
+  <button class="sidelogout" id="logoutSide"><span class="ic">⏻</span><span class="lbl" data-en="Sign out">Đăng xuất</span></button>
+  <a class="dcredit" href="https://htsolutiontech.github.io/AIConsulting/" target="_blank" rel="noopener" title="BinhMinhAI (HT) ↗"><img id="dlogo" alt="BinhMinhAI (HT)" src="data:image/png;base64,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"><div><small data-en="Designed by">Đơn vị thiết kế</small><b>@ BinhMinhAI (HT) ↗</b></div></a>
+</aside>
+
+<main>
+<div class="topbar">
+  <button class="icbtn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="t" id="topTitle">KinderAgent</div>
+  <div class="seg" role="group" aria-label="Language"><button data-lang="vi" class="on">VI</button><button data-lang="en">EN</button></div>
+  <button class="icbtn" id="themeBtn" aria-label="Theme" title="Light / Dark">🌙</button>
+  <button class="userchip" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="uav">?</span><span class="un" id="uname"></span><span class="rl" id="urole"></span></button>
+  <button class="icbtn logoutq" id="logoutTop" aria-label="Đăng xuất / Sign out" title="Đăng xuất / Sign out">⏻</button>
+</div>
+<div class="umenu hidden" id="umenu" role="menu"></div>
+<div class="content">
+<div class="rolebar" id="rolebar"></div>
+
+<!-- ===================== OVERVIEW ===================== -->
+<section id="v-overview" data-title-vi="Tổng quan kiến trúc" data-title-en="Architecture overview">
+  <div class="top"><div><h1 data-en="KinderAgent Platform: pilot overview">KinderAgent Platform: tổng quan pilot</h1><p data-en="Pediatric Agentic AI for KinderHealth; every medical output passes the EvalAI Trust Gate before reaching parents">Agentic AI nhi khoa cho KinderHealth, mọi đầu ra y khoa đi qua EvalAI Trust Gate trước khi tới phụ huynh</p></div><span class="badge b-sim" data-en="● Synthetic data">● Dữ liệu giả lập</span></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l" data-en="Agents running (pilot)">Agent đang chạy (pilot)</div><div class="v">6 / 16</div><div class="d muted" data-detail>A1 · A3 · A4 · A5 · B1 · B3</div></div>
+    <div class="card kpi"><div class="l" data-en="Outputs through EvalAI today">Đầu ra qua EvalAI hôm nay</div><div class="v" id="ov-evals">0</div><div class="d muted" data-en="updates as scenarios run">cập nhật khi chạy kịch bản</div></div>
+    <div class="card kpi"><div class="l" data-en="Blocked by pediatric safety rules">Bị chặn bởi quy tắc an toàn nhi</div><div class="v" id="ov-blocks">0</div><div class="d muted" data-en="never sent automatically">không bao giờ gửi tự động</div></div>
+    <div class="card kpi"><div class="l" data-en="Compliance score (self-assessed)">Điểm tuân thủ (tự đánh giá)</div><div class="v" id="ov-comp">—</div><div class="d muted" data-en="see Compliance check">xem màn Kiểm tra tuân thủ</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3><span data-en="7-layer architecture + apps">Kiến trúc 7 tầng + ứng dụng</span> <span class="muted small" data-detail data-en="tap a layer for details">bấm vào tầng để xem chi tiết</span></h3><div id="arch"></div></div>
+    <div class="card"><div class="disclaimer hidden" id="guest-note" style="background:var(--bluebg);color:var(--blue)"><span class="vi"><b>Chế độ Khách:</b> chỉ hiển thị thông tin tổng quan. Chi tiết luồng Agentic AI (agent, công cụ, quy tắc định tuyến, chấm điểm), dữ liệu lâm sàng và cấu hình hệ thống được ẩn.</span><span class="en"><b>Guest mode:</b> overview only. Agentic AI flow details (agents, tools, routing rules, scoring), clinical data and system configuration are hidden.</span></div>
+      <div data-detail><h3 id="arch-t"></h3><div id="arch-d" class="small"></div>
+      <div class="sep"></div></div>
+      <h3 data-en="Verification partner: EvalAI">Đối tác kiểm chứng: EvalAI</h3>
+      <p class="small" style="margin:0 0 8px" data-detail data-en="Independent, non-generative verification layer by Vũ Hoàng Thương: claim extraction, 6 parallel agents, MPVS/ECS scoring, immutable safety-block rules.">Lớp kiểm chứng độc lập, phi tạo sinh của tác giả Vũ Hoàng Thương: tách claim, 6 tác tử song song, chấm MPVS/ECS, quy tắc chặn an toàn bất biến.</p>
+      <div class="row"><a class="btn sm" href="https://htsolutiontech.github.io/EVALAI" target="_blank" rel="noopener" data-en="EvalAI platform ↗">Nền tảng EvalAI ↗</a><a class="btn sm" href="https://htsolutiontech.github.io/AIConsulting" target="_blank" rel="noopener" data-en="EvalAI homepage ↗">Trang chủ EvalAI ↗</a></div>
+      <div data-detail><div class="sep"></div>
+      <h3 data-en="5-minute demo guide">Hướng dẫn xem demo (5 phút)</h3>
+      <ol class="small" style="padding-left:18px;margin:0">
+        <li><span class="vi"><b>Phụ huynh:</b> chạy 5 kịch bản, quan sát pipeline và điểm EvalAI.</span><span class="en"><b>Parent:</b> run 5 scenarios; watch the pipeline and EvalAI scores.</span></li>
+        <li><span class="vi"><b>Hàng đợi bác sĩ:</b> duyệt hoặc sửa nháp; bản sửa thành dữ liệu huấn luyện.</span><span class="en"><b>Doctor queue:</b> approve or edit drafts; edits become training data.</span></li>
+        <li><span class="vi"><b>Doctor Workspace:</b> tóm tắt trước khám, tăng trưởng, kiểm tra liều.</span><span class="en"><b>Doctor Workspace:</b> pre-visit summary, growth, dose check.</span></li>
+        <li><span class="vi"><b>Kiểm tra tuân thủ:</b> phân loại rủi ro AI, chạy kiểm tra tự động.</span><span class="en"><b>Compliance:</b> classify AI risk, run automated checks.</span></li>
+        <li><span class="vi"><b>Nhật ký:</b> thử sửa một khối, chuỗi băm sẽ phát hiện.</span><span class="en"><b>Audit log:</b> tamper with a block and watch the hash chain catch it.</span></li>
+        <li><span class="vi"><b>Phân quyền:</b> đăng xuất, đăng nhập vai trò khác (Admin, CeoKH, Bác sĩ, Nhân viên, Khách) để thấy màn hình và thao tác thay đổi.</span><span class="en"><b>Access control:</b> sign out and sign in as another role (Admin, CeoKH, Doctor, Staff, Guest) to see screens and actions change.</span></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PARENT ===================== -->
+<section id="v-parent" class="hidden" data-title-vi="Phụ huynh: Agent + EvalAI" data-title-en="Parent: Agent + EvalAI">
+  <div class="top"><div><h1 data-en="Parent messages on Zalo OA: Orchestrator → Agent → EvalAI → Action">Phụ huynh nhắn Zalo OA: Orchestrator → Agent → EvalAI → Hành động</h1><p data-en="Pick a scenario or type freely. A3 (red-flag screening) always runs in parallel, independent of the main LLM.">Chọn kịch bản hoặc tự gõ. A3 (sàng lọc dấu hiệu nguy hiểm) luôn chạy song song, độc lập với LLM chính.</p></div><span class="badge b-sim" data-en="● Simulation">● Mô phỏng</span></div>
+  <div class="grid g-chat">
+    <div class="phone"><div class="screen">
+      <div class="zhead"><div class="av">K</div><div><b>KinderHealth</b><small data-en="AI assistant · a doctor is always on call">Trợ lý AI · luôn có bác sĩ trực phía sau</small></div></div>
+      <div class="msgs" id="msgs"><div class="m sys" data-en="You are chatting with KinderHealth's AI assistant. Type “see a doctor” anytime to reach a human.">Bạn đang trò chuyện với trợ lý AI của KinderHealth. Gõ “gặp bác sĩ” bất cứ lúc nào để chuyển người thật.</div></div>
+      <div class="chips" id="chips"></div>
+      <div class="compose"><input id="inp" data-perm="agent.run" placeholder="Nhập tin nhắn của phụ huynh..." data-ph-en="Type a parent message..."><button class="btn p" id="send" data-perm="agent.run" data-en="Send">Gửi</button></div>
+    </div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3><span data-en="Processing pipeline">Pipeline xử lý</span> <span id="pipe-tag" class="pill"></span></h3><div class="pipe" id="pipe"></div></div>
+      <div class="card"><h3><span>EvalAI Trust Gate</span><span class="small"><a class="elink" href="https://htsolutiontech.github.io/EVALAI" target="_blank" rel="noopener" data-en="EvalAI platform ↗">Nền tảng EvalAI ↗</a> · <a class="elink" href="https://htsolutiontech.github.io/AIConsulting" target="_blank" rel="noopener" data-en="Homepage ↗">Trang chủ ↗</a></span></h3>
+        <div class="small muted" style="margin:-4px 0 8px" data-en="MPVS = Σ Cᵢ·Wᵢ · safety-block rules cannot be offset by other dimensions">MPVS = Σ Cᵢ·Wᵢ · quy tắc chặn không cho bù trừ</div>
+        <div id="eval-body" class="muted small"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== QUEUE ===================== -->
+<section id="v-queue" class="hidden" data-title-vi="Hàng đợi bác sĩ duyệt" data-title-en="Doctor review queue">
+  <div class="top"><div><h1 data-en="On-call doctor review queue">Hàng đợi duyệt của bác sĩ trực</h1><p data-en="RELIABLE and lower drafts wait for a doctor. Every approval or edit creates a (draft ↔ gold) training pair.">Nháp RELIABLE trở xuống chờ bác sĩ. Mỗi lần duyệt hoặc sửa tạo một cặp dữ liệu (nháp ↔ bản chuẩn) cho vòng quay dữ liệu.</p></div><span class="badge b-info" id="q-count">0</span></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Awaiting review">Đang chờ duyệt</h3><div id="queue"></div></div>
+    <div class="card"><h3 data-en="Training data generated (Gold · data flywheel)">Dữ liệu huấn luyện sinh ra (Gold · data flywheel)</h3><div id="pairs" class="small muted"></div></div>
+  </div>
+</section>
+
+<!-- ===================== DOCTOR ===================== -->
+<section id="v-doctor" class="hidden" data-title-vi="Doctor Workspace" data-title-en="Doctor Workspace">
+  <div class="top"><div><h1 data-en="Doctor Workspace: Nguyễn Minh An (synthetic)">Doctor Workspace: bé Nguyễn Minh An (giả lập)</h1><p data-en="B1 summarises from VClinic, IoMT and chat; B3 dose check only flags, never edits prescriptions.">Agent B1 tóm tắt từ VClinic, IoMT và chat; B3 kiểm tra liều chỉ gắn cờ, không sửa đơn.</p></div><span class="badge b-sim" data-en="● Synthetic record">● Hồ sơ giả lập</span></div>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card"><h3><span data-en="Pre-visit summary (B1)">Tóm tắt trước khám (B1)</span> <span class="badge b-ok">MPVS 91 · VERIFIED</span></h3>
+      <div class="tw"><table class="small">
+        <tr><td><b data-en="Age / sex">Tuổi / giới</b></td><td data-en="2 y 3 m · Male · Family ID F-0217">2 tuổi 3 tháng · Nam · Family ID F-0217</td></tr>
+        <tr><td><b data-en="Reason">Lý do khám</b></td><td data-en="Cough, wheeze 2 days, mild fever (Zalo chat yesterday)">Ho, khò khè 2 ngày, sốt nhẹ (chat Zalo hôm qua)</td></tr>
+        <tr><td><b data-en="History">Tiền sử</b></td><td data-en="Bronchiolitis at 9 months; atopic eczema; father has allergic rhinitis">Viêm tiểu phế quản lúc 9 tháng; chàm thể tạng; bố viêm mũi dị ứng</td></tr>
+        <tr><td><b data-en="Allergy">Dị ứng</b></td><td><span class="badge b-bad" data-en="Amoxicillin: urticaria (2025)">Amoxicillin: nổi mề đay (2025)</span></td></tr>
+        <tr><td><b data-en="Immunisation">Tiêm chủng</b></td><td><span data-en="Up to date ·">Đủ theo tuổi ·</span> <span class="badge b-warn" data-en="seasonal flu due">nhắc mũi cúm mùa</span></td></tr>
+        <tr><td><b data-en="IoMT vitals">Sinh hiệu IoMT</b></td><td id="dw-vitals">—</td></tr>
+      </table></div>
+      <div class="small muted" style="margin-top:6px" data-en="Sources: VClinic (Encounter, AllergyIntolerance, Immunization) · IoMT Gateway · CRM chat. Unverifiable claims are listed separately.">Nguồn: VClinic (Encounter, AllergyIntolerance, Immunization) · IoMT Gateway · CRM chat. Claim không kiểm chứng được sẽ liệt kê riêng.</div>
+    </div>
+    <div class="card"><h3><span data-en="Growth (A6)">Tăng trưởng (A6)</span> <span class="muted small" data-en="weight-for-age, boys">cân nặng theo tuổi, nam</span></h3>
+      <svg id="growth" class="svgbox" viewBox="0 0 360 232" role="img" aria-label="Growth chart"></svg>
+      <div class="small muted" data-en="Reference z-score curves drawn illustratively in the shape of WHO standards; production uses official WHO LMS tables.">Đường z-score vẽ minh họa theo dạng chuẩn WHO; bản triển khai dùng bảng LMS chính thức của WHO.</div>
+    </div>
+    <div class="card"><h3 data-en="Pediatric dose check (B3)">Kiểm tra liều nhi (B3)</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div><label data-en="Drug">Thuốc</label><select id="d-drug" data-perm="clin.dose" style="width:100%"></select></div>
+        <div><label data-en="Weight (kg)">Cân nặng (kg)</label><input id="d-wt" data-perm="clin.dose" type="number" step="0.1" value="12.4" style="width:100%"></div>
+        <div><label data-en="Dose per time (mg)">Liều mỗi lần (mg)</label><input id="d-dose" data-perm="clin.dose" type="number" value="180" style="width:100%"></div>
+        <div><label data-en="Times / day">Số lần / ngày</label><input id="d-freq" data-perm="clin.dose" type="number" value="4" style="width:100%"></div>
+        <div><label data-en="Age (months)">Tuổi (tháng)</label><input id="d-age" data-perm="clin.dose" type="number" value="27" style="width:100%"></div>
+        <div style="align-self:end"><button class="btn p" id="d-check" data-perm="clin.dose" style="width:100%" data-en="Check">Kiểm tra</button></div>
+      </div>
+      <div id="d-out" style="margin-top:10px"></div>
+      <div class="small muted" style="margin-top:6px" data-en="Thresholds here are illustrative. Production values come from the pediatric drug master approved by the Clinical AI Board (National Drug Formulary, product labels).">Ngưỡng trong demo là giá trị minh họa. Bản thật lấy từ Data Master thuốc nhi do Ban AI lâm sàng phê duyệt (Dược thư quốc gia, nhãn thuốc).</div>
+    </div>
+  </div>
+  <div class="card"><h3><span data-en="Clinical note (B2 – Ambient Scribe)">Ghi chép lâm sàng (B2 – Ambient Scribe)</span> <span class="badge b-warn" data-en="Draft, needs doctor signature">Nháp, cần bác sĩ ký</span></h3>
+    <div class="grid g2">
+      <div><h4 data-en="Transcript (Vietnamese ASR, recording consented)">Trích hội thoại (ASR tiếng Việt, có đồng ý ghi âm)</h4><div class="draft" id="scribe-src"></div></div>
+      <div><h4 data-en="SOP-template draft note">Nháp bệnh án theo mẫu SOP</h4><div class="draft" id="scribe-out">—</div><div class="row" style="margin-top:8px"><button class="btn p sm" id="scribe-run" data-perm="clin.scribe" data-en="Generate draft">Tạo nháp</button><span class="small muted" id="scribe-tag"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== IOMT ===================== -->
+<section id="v-iomt" class="hidden" data-title-vi="IoMT & chuỗi lạnh" data-title-en="IoMT & cold chain">
+  <div class="top"><div><h1 data-en="Pediatric IoMT and vaccine cold chain">IoMT nhi khoa và chuỗi lạnh vaccine</h1><p data-en="Device → IoMT Gateway (edge) → FHIR Observation → event bus → agents. Works offline.">Thiết bị → IoMT Gateway (edge) → FHIR Observation → bus sự kiện → agent. Hoạt động được khi mất Internet.</p></div><div class="row"><button class="btn" id="io-toggle" data-perm="iot.control" data-en="Pause stream">Tạm dừng luồng</button><button class="btn r" id="io-fault" data-perm="iot.control" data-en="Simulate fridge fault">Giả lập sự cố tủ vaccine</button></div></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l" data-en="Vaccine fridge #1 (2–8°C)">Tủ vaccine #1 (2–8°C)</div><div class="v" id="io-t1">—</div><div class="d" id="io-t1s"></div></div>
+    <div class="card kpi"><div class="l" data-en="Waiting room CO₂ (ppm)">Phòng chờ CO₂ (ppm)</div><div class="v" id="io-co2">—</div><div class="d muted" data-en="ventilation reference 1000">ngưỡng thông khí tham khảo 1000</div></div>
+    <div class="card kpi"><div class="l" data-en="Waiting room PM2.5 (µg/m³)">Phòng chờ PM2.5 (µg/m³)</div><div class="v" id="io-pm">—</div><div class="d muted" data-en="relevant to respiratory allergy">liên quan hô hấp – dị ứng</div></div>
+    <div class="card kpi"><div class="l" data-en="FHIR messages emitted">Bản tin FHIR đã phát</div><div class="v" id="io-msgs">0</div><div class="d muted">Observation</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Vaccine fridge temperature (last 60 readings)">Nhiệt độ tủ vaccine (60 lần đo gần nhất)</h3><svg id="io-chart" class="svgbox" viewBox="0 0 520 220" role="img" aria-label="Fridge temperature"></svg><div id="io-alert"></div></div>
+    <div class="card"><h3 data-en="Latest FHIR R4 message (Observation)">Bản tin FHIR R4 mới nhất (Observation)</h3><pre class="mono" id="io-fhir" style="background:var(--code);color:var(--codetext);padding:10px;border-radius:10px;overflow:auto;max-height:300px;margin:0"></pre></div>
+  </div>
+</section>
+
+<!-- ===================== DATA ===================== -->
+<section id="v-data" class="hidden" data-title-vi="Data Master & Lakehouse" data-title-en="Data Master & Lakehouse">
+  <div class="top"><div><h1 data-en="Pediatric Data Master and Bronze → Silver → Gold lakehouse">Data Master nhi khoa và Lakehouse Bronze → Silver → Gold</h1><p data-en="VClinic remains the system of record. Data Master standardises and governs. The lakehouse serves AI and training.">VClinic giữ vai trò hệ thống ghi nhận. Data Master chuẩn hóa và quản trị. Lakehouse phục vụ AI và huấn luyện.</p></div><button class="btn p" id="lake-run" data-perm="data.pipeline" data-en="Run daily pipeline">Chạy pipeline hằng ngày</button></div>
+  <div class="card" style="margin-bottom:14px"><div class="lake">
+    <div class="tier" style="background:#8D6E63"><h4 data-en="Bronze · raw">Bronze · thô</h4><div class="cnt" id="lk-b">0</div><div class="small" data-en="events: VClinic, chat, calls, IoMT, MISA">sự kiện: VClinic, chat, cuộc gọi, IoMT, MISA</div></div>
+    <div class="arrow">➜</div>
+    <div class="tier" style="background:#607D8B"><h4 data-en="Silver · standardised">Silver · chuẩn hóa</h4><div class="cnt" id="lk-s">0</div><div class="small" data-en="FHIR resources · ICD-10 · ATC · LOINC · MPI · pseudonymised">tài nguyên FHIR · ICD-10 · ATC · LOINC · MPI · giả danh</div></div>
+    <div class="arrow">➜</div>
+    <div class="tier" style="background:#A88A1F"><h4 data-en="Gold · curated">Gold · tinh</h4><div class="cnt" id="lk-g">0</div><div class="small" data-en="KPI marts · feature store · labelled datasets">KPI marts · feature store · dataset có nhãn</div></div>
+  </div>
+  <div class="row" style="margin-top:10px"><span class="small muted" data-en="Weekly data quality score:">Điểm chất lượng dữ liệu tuần:</span><span id="dq" class="badge b-info">—</span><span class="small muted" id="dq-d"></span></div></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Data Master catalogues">Danh mục Data Master</h3><div class="tw"><table id="master"></table></div></div>
+    <div class="card"><h3 data-en="De-identification before frontier-model APIs (AI Gateway)">Khử định danh trước khi gửi API mô hình lớn (AI Gateway)</h3>
+      <label data-en="Original text (level 4 – identifiable)">Văn bản gốc (cấp 4 – định danh)</label>
+      <textarea id="pii-in" data-perm="data.deid" rows="5" style="width:100%">Mẹ bé Trần Gia Hân (SĐT 0908 123 456, CCCD 079188001234), nhà ở 12 Nguyễn Thị Thập, Tân Hưng. Bé 18 tháng, ngày sinh 05/05/2025, sốt 2 ngày, nặng 10,8 kg.</textarea>
+      <div class="row" style="margin:8px 0"><button class="btn p sm" id="pii-run" data-perm="data.deid" data-en="De-identify">Khử định danh</button><span class="small muted" data-en="illustrative rules; production uses Vietnamese clinical NER + rules">quy tắc minh họa; bản thật dùng NER y khoa tiếng Việt + quy tắc</span></div>
+      <label data-en="Result (level 2 – allowed through the Gateway after DPIA)">Kết quả (cấp 2 – được phép qua Gateway sau DPIA)</label>
+      <div class="draft" id="pii-out">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CRM ===================== -->
+<section id="v-crm" class="hidden" data-title-vi="CRM gia đình 2 chiều" data-title-en="Two-way family CRM">
+  <div class="top"><div><h1 data-en="Two-way, family-centred CRM (Family Graph)">CRM hai chiều lấy gia đình làm trung tâm (Family Graph)</h1><p data-en="The CRM is never the master of clinical data. Consent and channel preferences are owned by the Consent Center.">CRM không bao giờ là master của dữ liệu lâm sàng. Đồng ý và sở thích kênh do Consent Center quản lý.</p></div><span class="badge b-sim" data-en="● Synthetic">● Giả lập</span></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Household F-0217">Hộ gia đình F-0217</h3><div id="fam"></div></div>
+    <div class="card"><h3 data-en="Journey and next best actions">Hành trình và hành động tiếp theo</h3><div class="flowline" id="journey"></div><div class="sep"></div><div class="tw"><table id="nba"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 data-en="Two-way flow, last 7 days">Luồng hai chiều 7 ngày gần nhất</h3><div class="tw"><table id="crm-log"></table></div></div>
+</section>
+
+<!-- ===================== COMPLIANCE ===================== -->
+<section id="v-compliance" class="hidden" data-title-vi="Kiểm tra tuân thủ" data-title-en="Compliance check">
+  <div class="top"><div><h1 data-en="Compliance check: AI law, personal data, information security">Kiểm tra tuân thủ: Luật AI, dữ liệu cá nhân, an ninh thông tin</h1><p data-en="Self-assessment for the KinderAgent pilot. Items tagged AUTO are checked live against the demo's state.">Tự đánh giá cho pilot KinderAgent. Mục gắn nhãn AUTO được kiểm tra trực tiếp trên trạng thái của demo.</p></div><div class="row"><button class="btn p" id="cp-run" data-perm="cp.run" data-en="Run automated checks">Chạy kiểm tra tự động</button><button class="btn" id="cp-copy" data-perm="cp.export" data-en="Copy JSON report">Sao chép báo cáo JSON</button></div></div>
+  <div class="disclaimer"><span class="vi">Công cụ tự đánh giá nội bộ, <b>không phải tư vấn pháp lý</b>. Các văn bản NĐ 142/2026, QĐ 33/2026, NĐ 356/2025 lấy theo bảng tổng hợp trong tài liệu EvalAI (AI4HEALTH 2026); cần đối chiếu Công báo và ý kiến luật sư trước khi dùng làm hồ sơ chính thức.</span><span class="en">Internal self-assessment tool, <b>not legal advice</b>. Decree 142/2026, Decision 33/2026 and Decree 356/2025 are taken from the summary table in the EvalAI paper (AI4HEALTH 2026); verify against the Official Gazette and with counsel before using as formal evidence.</span></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h3 data-en="Overall readiness">Mức sẵn sàng tổng thể</h3>
+      <div class="row" style="gap:18px;align-items:center;flex-wrap:nowrap"><svg class="ring" id="cp-ring" viewBox="0 0 120 120" role="img" aria-label="Score"></svg><div style="flex:1;min-width:0"><div id="cp-sum" class="small"></div></div></div>
+      <div class="sep"></div><div id="cp-bars"></div>
+    </div>
+    <div class="card"><h3><span data-en="AI risk self-classification (Decree 142/2026)">Tự phân loại rủi ro AI (NĐ 142/2026)</span><select id="cp-agent"></select></h3>
+      <div id="cp-quiz"></div><div id="cp-risk"></div>
+    </div>
+  </div>
+  <div id="cp-fw"></div>
+</section>
+
+<!-- ===================== LEDGER ===================== -->
+<section id="v-ledger" class="hidden" data-title-vi="Nhật ký & Consent Ledger" data-title-en="Audit log & Consent">
+  <div class="top"><div><h1 data-en="Hash-chained audit log and Consent Ledger">Nhật ký kiểm toán chuỗi băm và Consent Ledger</h1><p data-en="Every agent action and EvalAI verdict is SHA-256 hashed and chained. Only hashes are anchored on-ledger; no PHI on-chain.">Mỗi hành động agent và phán định EvalAI được băm SHA-256 và nối chuỗi. Chỉ mã băm được neo lên sổ cái, không đưa PHI lên chuỗi.</p></div><div class="row"><button class="btn" id="lg-verify" data-perm="ledger.verify" data-en="Verify chain">Xác minh chuỗi</button><button class="btn r" id="lg-tamper" data-perm="ledger.tamper" data-en="Tamper with a block">Thử sửa một khối</button></div></div>
+  <div class="card" style="margin-bottom:14px"><h3><span data-en="Audit chain (WORM, phase P0–P1)">Chuỗi nhật ký (WORM, giai đoạn P0–P1)</span> <span id="lg-status" class="badge b-ok"></span></h3><div class="chain" id="chain"></div><div class="small muted" style="margin-top:6px" data-en="Merkle roots are anchored hourly on Hyperledger Fabric/Besu in P2. Hashes are computed for real with Web Crypto in your browser.">Gốc Merkle được neo theo giờ lên Hyperledger Fabric/Besu ở P2. Giá trị băm tính thật bằng Web Crypto trong trình duyệt.</div></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Consent Ledger: parent F-0217">Consent Ledger: phụ huynh F-0217</h3><div class="tw"><table id="consent"></table></div><div class="row" style="margin-top:8px"><button class="btn sm" id="cs-revoke" data-perm="consent.record" data-en="Parent revokes recording consent">Phụ huynh thu hồi đồng ý ghi âm</button></div></div>
+    <div class="card"><h3 data-en="Training dataset provenance">Nguồn gốc bộ dữ liệu huấn luyện</h3><div class="tw"><table id="prov"></table></div></div>
+  </div>
+</section>
+
+<!-- ===================== KPI ===================== -->
+<section id="v-kpi" class="hidden" data-title-vi="Dashboard điều hành" data-title-en="Executive dashboard">
+  <div class="top"><div><h1 data-en="Executive dashboard (C6 – Executive BI)">Dashboard điều hành (C6 – Executive BI)</h1><p><span class="vi">Các con số dưới đây là <b>giả lập minh họa cấu trúc dashboard</b>, không phải kết quả thực tế. KPI thật đo sau 8 tuần baseline.</span><span class="en">Figures below are <b>synthetic, illustrating dashboard structure</b>, not real results. Real KPIs are measured after an 8-week baseline.</span></p></div><span class="badge b-sim" data-en="● Synthetic">● Giả lập</span></div>
+  <div class="grid g4" style="margin-bottom:14px" id="kpis"></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Average MPVS by agent (week)">MPVS trung bình theo agent (tuần)</h3><div id="mpvs-agents"></div></div>
+    <div class="card"><h3 data-en="Ask your data">Hỏi dữ liệu bằng ngôn ngữ tự nhiên</h3>
+      <div class="row"><select id="bi-q" data-perm="kpi.ask" style="flex:1;min-width:0"></select><button class="btn p" id="bi-go" data-perm="kpi.ask" data-en="Ask">Hỏi</button></div>
+      <div class="draft" id="bi-a" style="margin-top:10px">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ROADMAP ===================== -->
+<section id="v-roadmap" class="hidden" data-title-vi="Lộ trình & mô hình AI" data-title-en="Roadmap & AI models">
+  <div class="top"><div><h1 data-en="Rollout roadmap and AI model strategy">Lộ trình triển khai và chiến lược mô hình AI</h1><p data-en="Phases advance on criteria, not on a fixed calendar.">Chuyển giai đoạn khi đạt tiêu chí, không theo lịch cứng.</p></div></div>
+  <div class="tl" style="margin-bottom:14px" id="tl"></div>
+  <div class="grid g2">
+    <div class="card"><h3 data-en="Commercial fine-tuning status (checked 11/2026)">Thực trạng tinh chỉnh mô hình thương mại (tra cứu 11/2026)</h3><div class="tw"><table id="ft"></table></div></div>
+    <div class="card"><h3 data-en="Model Router: routing by data level">Model Router: định tuyến theo cấp dữ liệu</h3>
+      <div class="row"><select id="rt-level" data-perm="roadmap.router"></select><select id="rt-task" data-perm="roadmap.router"></select></div>
+      <div class="draft" id="rt-out" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ASSIGN (CEO / doctor) ===================== -->
+<section id="v-assign" class="hidden" data-title-vi="Phân công nhân viên" data-title-en="Staff assignment">
+  <div class="top"><div><h1 data-en="Staff assignment: what each staff member may view">Phân công nhân viên: mỗi nhân viên được xem mục nào</h1><p data-en="Staff are view-only and see only modules assigned by the clinic owner or a doctor. Doctors assign clinical modules; the owner can assign any non-system module and doctors cannot remove the owner's assignments.">Nhân viên chỉ được xem, và chỉ thấy các mục do chủ phòng khám hoặc bác sĩ phân công. Bác sĩ phân công mục lâm sàng; chủ phòng khám phân công mọi mục ngoài hệ thống, bác sĩ không gỡ được phân công của chủ phòng khám.</p></div></div>
+  <div id="asg-list"></div>
+</section>
+
+<!-- ===================== USERS (admin) ===================== -->
+<section id="v-users" class="hidden" data-title-vi="Tài khoản & phân quyền" data-title-en="Users & access control">
+  <div class="top"><div><h1 data-en="Users, roles and access control">Tài khoản, vai trò và phân quyền</h1><p data-en="System administration. The administrator manages accounts and security settings but holds no pediatric clinical rights.">Quản trị hệ thống. Quản trị viên quản lý tài khoản và cấu hình bảo mật nhưng không có quyền chuyên môn nhi khoa.</p></div></div>
+  <div class="card" style="margin-bottom:14px"><h3 data-en="Accounts">Tài khoản</h3><div class="tw"><table id="usr-tbl"></table></div></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h3 data-en="Session &amp; sign-in security">Bảo mật phiên &amp; đăng nhập</h3><div id="usr-sec"></div></div>
+    <div class="card"><h3 data-en="Recent security events">Sự kiện bảo mật gần đây</h3><div class="tw"><table id="usr-ev"></table></div></div>
+  </div>
+  <div class="card"><h3 data-en="Access matrix (deny by default)">Ma trận phân quyền (mặc định từ chối)</h3><div class="tw"><table class="mx" id="usr-mx"></table></div></div>
+</section>
+</div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===================================================== core helpers */
+/* VAULT: views/blocks outside the user's rights are detached from the live DOM (not rendered, not inspectable in the page tree,
+   not read by screen readers or print). Render code still finds them, so state stays consistent across role switches. */
+const VAULT=document.createElement('div');
+const $=s=>document.querySelector(s)||VAULT.querySelector(s),$$=s=>[...document.querySelectorAll(s),...VAULT.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let LANG='vi';
+const L=(vi,en)=>`<span class="vi">${vi}</span><span class="en">${en}</span>`;   // bilingual HTML (switches instantly)
+const LE=(vi,en)=>L(esc(vi),esc(en));
+const tr=(vi,en)=>LANG==='en'?en:vi;                                               // for textContent / values
+const B2=o=>L(esc(o.vi),esc(o.en));
+function toast(vi,en){const e=$('#toast');e.innerHTML=L(esc(vi),esc(en||vi));e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const now=()=>new Date().toLocaleTimeString(LANG==='en'?'en-GB':'vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const STATE={evals:0,blocks:0,queue:[],pairs:[],chain:[],sent:[],coldAlerts:0,deid:0,handoffs:0,b2off:false,qseq:0,tamperAt:-1,denied:0};
+
+/* ===================================================== RBAC (illustrative client-side PEP; production = server-side) */
+const VIEW_LBL={overview:['Tổng quan kiến trúc','Architecture overview'],parent:['Phụ huynh: Agent + EvalAI','Parent: Agent + EvalAI'],queue:['Hàng đợi bác sĩ duyệt','Doctor review queue'],doctor:['Doctor Workspace','Doctor Workspace'],iomt:['IoMT & chuỗi lạnh','IoMT & cold chain'],data:['Data Master & Lakehouse','Data Master & Lakehouse'],crm:['CRM gia đình 2 chiều','Two-way family CRM'],compliance:['Kiểm tra tuân thủ','Compliance check'],ledger:['Nhật ký & Consent Ledger','Audit log & Consent'],kpi:['Dashboard điều hành','Executive dashboard'],roadmap:['Lộ trình & mô hình AI','Roadmap & AI models'],assign:['Phân công nhân viên','Staff assignment'],users:['Tài khoản & phân quyền','Users & access control']};
+const PERM_LBL={'agent.run':['Chạy / thử luồng agent','Run / test the agent flow'],'clin.review':['Duyệt, sửa, từ chối nháp lâm sàng','Approve, edit, reject clinical drafts'],'clin.dose':['Kiểm tra liều nhi','Pediatric dose check'],'clin.scribe':['Tạo nháp bệnh án (Ambient Scribe)','Generate clinical note draft (Ambient Scribe)'],'consent.record':['Ghi nhận thu hồi đồng ý của phụ huynh','Record parent consent withdrawal'],'cp.classify':['Phân loại rủi ro AI (Ban AI lâm sàng)','AI risk classification (Clinical AI Board)'],'cp.run':['Chạy kiểm tra tuân thủ tự động','Run automated compliance checks'],'cp.edit.all':['Sửa trạng thái mọi mục tuân thủ','Edit status of all compliance items'],'cp.edit.sec':['Sửa trạng thái mục an ninh thông tin','Edit information-security items'],'cp.export':['Xuất báo cáo tuân thủ JSON','Export JSON compliance report'],'ledger.verify':['Xác minh chuỗi nhật ký','Verify audit chain'],'ledger.tamper':['Kiểm thử bảo mật: giả lập sửa khối','Security test: simulate block tampering'],'iot.control':['Điều khiển luồng / giả lập sự cố IoMT','Control IoMT stream / simulate faults'],'data.pipeline':['Chạy pipeline dữ liệu','Run data pipeline'],'data.deid':['Chạy khử định danh (AI Gateway)','Run de-identification (AI Gateway)'],'kpi.ask':['Hỏi dữ liệu điều hành','Query executive data'],'roadmap.router':['Mô phỏng định tuyến mô hình','Model Router simulation'],'staff.assign.all':['Phân công nhân viên: mọi mục ngoài hệ thống','Assign staff: any non-system module'],'staff.assign.clinical':['Phân công nhân viên: mục lâm sàng','Assign staff: clinical modules'],'sys.users':['Quản lý tài khoản, vai trò, khóa','Manage accounts, roles, locks'],'sys.config':['Cấu hình bảo mật phiên','Session security settings']};
+const ROLE_LBL={admin:['Quản trị hệ thống','System admin','b-info'],ceo:['Chủ phòng khám (CeoKH)','Clinic owner (CeoKH)','b-pink'],doctor:['Bác sĩ','Doctor','b-ok'],staff:['Nhân viên','Staff','b-warn'],guest:['Khách','Guest','b-mute']};
+const ASSIGN_CLIN=['parent','queue','doctor','iomt','crm'];                       // doctors may assign these
+const ASSIGN_ALL=['parent','queue','doctor','iomt','crm','data','compliance','ledger','kpi','roadmap']; // owner may assign these (never users/assign)
+const AUTH=(()=>{
+  const deepFreeze=o=>{Object.values(o).forEach(v=>{if(v&&typeof v==='object')deepFreeze(v)});return Object.freeze(o)};
+  const ROLES=deepFreeze({
+    admin:{views:['overview','parent','iomt','data','crm','compliance','ledger','kpi','roadmap','users'],
+           perms:['agent.run','iot.control','data.pipeline','data.deid','cp.run','cp.edit.sec','cp.export','ledger.verify','ledger.tamper','kpi.ask','roadmap.router','sys.users','sys.config']},
+    ceo:{views:['overview','parent','queue','doctor','iomt','data','crm','compliance','ledger','kpi','roadmap','assign'],
+         perms:['agent.run','clin.review','clin.dose','clin.scribe','consent.record','cp.classify','cp.run','cp.edit.all','cp.export','ledger.verify','data.deid','kpi.ask','roadmap.router','staff.assign.all']},
+    doctor:{views:['overview','parent','queue','doctor','iomt','crm','compliance','ledger','assign'],
+            perms:['agent.run','clin.review','clin.dose','clin.scribe','consent.record','cp.classify','ledger.verify','staff.assign.clinical']},
+    staff:{views:['overview'],perms:[]},            // + views assigned by owner/doctor, always read-only
+    guest:{views:['overview'],perms:[],limited:true} // overview without Agentic AI flow details
+  });
+  const ITER=120000,DUMMY='3f0b4b7359ea9769db7b38d617004c70',MAXFAIL=5,LOCKMS=60000;
+  // Demo accounts. Hashes = PBKDF2-SHA256(120k). Production: Keycloak (OIDC) + MFA; no credentials in the client.
+  const USERS=[
+    {u:'admin',name:'Quản trị hệ thống BinhMinhAI',role:'admin',salt:'53e4e43cc20235faa8a3bc112caa4df2',hash:'06d1f4f77f4ad0e0a9a55eacacbe4e6279f5741180e01f41e8ec7c6c51419830',active:true},
+    {u:'ceokh',name:'Chủ phòng khám KinderHealth',role:'ceo',salt:'dc3d36e5049d1cbaea3254657feb8e4e',hash:'ab79fc065f5f75bf8641af9a1fbc4a963257ddb0c3ab74459fc9239212ea693b',active:true},
+    {u:'bs.lan',name:'BS. Lan – Nhi hô hấp',role:'doctor',salt:'c60d856bb730116029c66a4b000a62ea',hash:'4a1abf0501989b747bddd6b4b21f6b6790467c93e1f9d0aec59f2d772b96e535',active:true},
+    {u:'nv.letan',name:'NV Lễ tân',role:'staff',salt:'bdadc826c3cfdb1c1b05574eac432005',hash:'54ec5739fde632cb354bc886b0747357714a907e9cb5e6a93676e6cb23eb9f92',active:true},
+    {u:'nv.dieuduong',name:'NV Điều dưỡng',role:'staff',salt:'906e7f2e3de842b700a06c8adb9f67fb',hash:'3b3426c3954cf2eaa20eda3f63366b31b18a7588844abff8022878690375b7d2',active:true}];
+  const ASSIGN={'nv.letan':{crm:{by:'ceo',byU:'ceokh'}},'nv.dieuduong':{iomt:{by:'ceo',byU:'ceokh'},queue:{by:'doctor',byU:'bs.lan'}}};
+  const FAIL={};let session=null,idleMin=15,last=Date.now();
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+  async function pbkdf2(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:ITER},k,256))}
+  const ctEq=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+  const rec=u=>USERS.find(x=>x.u===u);
+  const role=()=>session?(session.u==='guest'?'guest':(rec(session.u)||{}).role):null;
+  function can(p){const r=ROLES[role()];if(!r||!session)return false;
+    if(r.perms.includes(p))return true;
+    if(p.startsWith('cp.edit.')&&r.perms.includes('cp.edit.all'))return true;
+    return false}
+  function views(){const r=role();if(!ROLES[r])return [];const v=[...ROLES[r].views];
+    if(r==='staff')Object.keys(ASSIGN[session.u]||{}).forEach(x=>{if(ASSIGN_ALL.includes(x)&&!v.includes(x))v.push(x)});return v}
+  const canView=v=>views().includes(v);
+  async function login(u,p){u=String(u||'').trim().toLowerCase();const r=rec(u),f=FAIL[u]||(FAIL[u]={n:0,until:0});
+    if(f.until>Date.now())return {ok:false,code:'locked',wait:Math.ceil((f.until-Date.now())/1000)};
+    const h=await pbkdf2(String(p||''),r?r.salt:DUMMY);           // same cost for unknown users: no account enumeration by timing
+    if(!r||!ctEq(h,r.hash)){f.n++;if(f.n>=MAXFAIL){f.until=Date.now()+LOCKMS;f.n=0}
+      await logEvent('LOGIN_FAIL','Auth',`Đăng nhập sai: “${u.slice(0,32)}”`,`Failed sign-in: “${u.slice(0,32)}”`);
+      return {ok:false,code:f.until>Date.now()?'locked':'bad',wait:Math.ceil(LOCKMS/1000)}}
+    if(!r.active){await logEvent('LOGIN_DENY','Auth',`Tài khoản bị khóa: ${u}`,`Disabled account: ${u}`);return {ok:false,code:'disabled'}}
+    f.n=0;session={u,since:Date.now()};last=Date.now();r.lastLogin=new Date().toISOString();
+    await logEvent('LOGIN','Auth',`${u} đăng nhập (${ROLE_LBL[r.role][0]})`,`${u} signed in (${ROLE_LBL[r.role][1]})`);return {ok:true}}
+  async function loginGuest(){session={u:'guest',since:Date.now()};last=Date.now();await logEvent('LOGIN','Auth','Phiên Khách (chỉ tổng quan)','Guest session (overview only)');return {ok:true}}
+  async function logout(reason){if(!session)return;const u=session.u;session=null;
+    await logEvent('LOGOUT','Auth',`${u} đăng xuất${reason==='idle'?' (tự động do không hoạt động)':''}`,`${u} signed out${reason==='idle'?' (idle timeout)':''}`)}
+  function user(){if(!session)return null;if(session.u==='guest')return {u:'guest',name:'Khách',role:'guest',since:session.since};const r=rec(session.u);return {u:r.u,name:r.name,role:r.role,since:session.since}}
+  function touch(){last=Date.now()}
+  function idleLeft(){return session?idleMin*60000-(Date.now()-last):0}
+  function listUsers(){if(!can('sys.users'))return [];return USERS.map(x=>({u:x.u,name:x.name,role:x.role,active:x.active,lastLogin:x.lastLogin||null,fails:(FAIL[x.u]||{}).n||0,lockedUntil:(FAIL[x.u]||{}).until||0}))}
+  function staffList(){if(!can('staff.assign.all')&&!can('staff.assign.clinical'))return [];return USERS.filter(x=>x.role==='staff').map(x=>({u:x.u,name:x.name,active:x.active,assign:JSON.parse(JSON.stringify(ASSIGN[x.u]||{}))}))}
+  async function setRole(u,newRole){if(!can('sys.users'))return 'deny';const r=rec(u);if(!r||!ROLES[newRole]||newRole==='guest')return 'bad';
+    if(u===session.u)return 'self';
+    if(r.role==='admin'&&newRole!=='admin'&&USERS.filter(x=>x.role==='admin'&&x.active).length<=1)return 'lastadmin';
+    const old=r.role;r.role=newRole;if(newRole!=='staff')delete ASSIGN[u];
+    await logEvent('ROLE_CHANGE',session.u,`${u}: ${old} → ${newRole}`,`${u}: ${old} → ${newRole}`);return 'ok'}
+  async function setActive(u,on){if(!can('sys.users'))return 'deny';const r=rec(u);if(!r)return 'bad';if(u===session.u)return 'self';
+    if(!on&&r.role==='admin'&&USERS.filter(x=>x.role==='admin'&&x.active).length<=1)return 'lastadmin';
+    r.active=!!on;if(on&&FAIL[u]){FAIL[u].n=0;FAIL[u].until=0}
+    await logEvent(on?'ACCOUNT_UNLOCK':'ACCOUNT_LOCK',session.u,`${on?'Mở khóa':'Khóa'} tài khoản ${u}`,`${on?'Unlocked':'Locked'} account ${u}`);return 'ok'}
+  async function setIdle(m){if(!can('sys.config'))return 'deny';m=+m;if(![5,10,15,30].includes(m))return 'bad';idleMin=m;
+    await logEvent('CONFIG_CHANGE',session.u,`Tự đăng xuất sau ${m} phút`,`Auto sign-out after ${m} min`);return 'ok'}
+  function canAssign(view,cur){const r=role();
+    if(r==='ceo')return ASSIGN_ALL.includes(view);
+    if(r==='doctor')return ASSIGN_CLIN.includes(view)&&(!cur||cur.by!=='ceo');   // doctor cannot override the owner
+    return false}
+  async function assign(staffU,view,on){const t=rec(staffU);if(!t||t.role!=='staff')return 'bad';const cur=(ASSIGN[staffU]||{})[view];
+    if(!canAssign(view,cur))return 'deny';ASSIGN[staffU]=ASSIGN[staffU]||{};
+    if(on){ASSIGN[staffU][view]={by:role(),byU:session.u}}else delete ASSIGN[staffU][view];
+    await logEvent('STAFF_ASSIGN',session.u,`${on?'Giao':'Gỡ'} “${VIEW_LBL[view][0]}” cho ${staffU} (chỉ xem)`,`${on?'Assigned':'Removed'} “${VIEW_LBL[view][1]}” ${on?'to':'from'} ${staffU} (view only)`);return 'ok'}
+  const matrix=()=>JSON.parse(JSON.stringify(ROLES));
+  return Object.freeze({login,loginGuest,logout,user,role,can,canView,views,touch,idleLeft,idleMin:()=>idleMin,listUsers,staffList,setRole,setActive,setIdle,assign,canAssign,matrix,policy:()=>({maxFail:MAXFAIL,lockSec:LOCKMS/1000,iter:ITER})});
+})();
+const who=()=>{const u=AUTH.user();return u?`${u.u} · ${ROLE_LBL[u.role][1]}`:'anonymous'};
+const P=p=>`data-perm="${p}"${AUTH.can(p)?'':' disabled title="'+esc(tr('Vai trò hiện tại không có quyền này','Your role does not have this permission'))+'"'}`;
+let lastDeny={};
+function deny(p){const r=AUTH.role()||'anonymous';const lb=p.startsWith('view:')&&VIEW_LBL[p.slice(5)]?[tr('xem ','view ')+VIEW_LBL[p.slice(5)][0],'view '+VIEW_LBL[p.slice(5)][1]]:(PERM_LBL[p]||[p,p]);
+  toast(`Vai trò ${ROLE_LBL[r]?ROLE_LBL[r][0]:r} không có quyền: ${lb[0]}`,`Role ${ROLE_LBL[r]?ROLE_LBL[r][1]:r} lacks permission: ${lb[1]}`);
+  STATE.denied++;if(!lastDeny[p]||Date.now()-lastDeny[p]>5000){lastDeny[p]=Date.now();logEvent('ACCESS_DENIED','PEP',`${who()} bị từ chối: ${p}`,`${who()} denied: ${p}`)}}
+/* single central enforcement point (capture phase runs before any element handler) */
+['click','change','input','submit','keydown'].forEach(t=>document.addEventListener(t,e=>{
+  const el=e.target&&e.target.closest?e.target.closest('[data-perm]'):null;if(!el)return;
+  if(t==='keydown'&&e.key!=='Enter')return;if(AUTH.can(el.dataset.perm))return;
+  e.preventDefault();e.stopImmediatePropagation();if(t==='click'||t==='keydown')deny(el.dataset.perm)},true));
+function applyPermUI(){$$('[data-perm]').forEach(el=>{const ok=AUTH.can(el.dataset.perm);el.disabled=!ok;
+  if(ok)el.removeAttribute('title');else el.title=tr('Vai trò hiện tại không có quyền này','Your role does not have this permission')})}
+
+/* static i18n: wrap data-en elements once */
+function i18nInit(){
+  $$('[data-en]').forEach(el=>{el.innerHTML=L(el.innerHTML,el.dataset.en);el.removeAttribute('data-en')});
+}
+function setLang(l){LANG=l;document.documentElement.lang=l;store.set('ka-lang',l);
+  $$('.seg [data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  $$('[data-ph-en]').forEach(el=>{if(!el.dataset.phVi)el.dataset.phVi=el.placeholder;el.placeholder=l==='en'?el.dataset.phEn:el.dataset.phVi});
+  document.title=tr('KinderAgent Pilot Demo – Agentic AI nhi khoa có kiểm chứng EvalAI','KinderAgent Pilot Demo – Verified Pediatric Agentic AI with EvalAI');
+  setTopTitle();rerenderText();}
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('ka-theme',t);$('#themeBtn').textContent=t==='dark'?'☀':'🌙';drawIo();renderGrowth();renderFamily();renderRing();}
+function setTopTitle(){const s=$('main section:not(.hidden)');if(s)$('#topTitle').textContent=tr(s.dataset.titleVi,s.dataset.titleEn);}
+
+/* ===================================================== navigation (hash routing) */
+const VIEWS=['overview','parent','queue','doctor','iomt','data','crm','compliance','ledger','kpi','roadmap','assign','users'];
+/* conceal/reveal: move an element to VAULT, leaving a comment placeholder so it returns to the same spot */
+const PH=new Map();
+function conceal(el){if(!el||PH.has(el))return;const c=document.createComment('rbac');el.before(c);PH.set(el,c);VAULT.appendChild(el)}
+function reveal(el){const c=PH.get(el);if(!c)return;c.replaceWith(el);PH.delete(el)}
+const SECTIONS=[...document.querySelectorAll('main section')],DETAILS=[...document.querySelectorAll('[data-detail]')];
+function show(v){if(!AUTH.user())return;
+  if(!VIEWS.includes(v))v='overview';
+  if(!AUTH.canView(v)){if(v!=='overview'){deny('view:'+v);}v='overview';if(location.hash&&location.hash!=='#overview')history.replaceState(null,'','#overview')}
+  $$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  SECTIONS.forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
+  setTopTitle();$('#app').classList.remove('mopen');window.scrollTo(0,0);
+  if(v==='compliance')renderCompliance();if(v==='users')renderUsers();if(v==='assign')renderAssign();}
+/* apply the current role to the whole UI */
+function applyRole(){const u=AUTH.user();
+  SECTIONS.forEach(sec=>{const v=sec.id.slice(2);(u&&AUTH.canView(v))?reveal(sec):conceal(sec)});
+  DETAILS.forEach(d=>(u&&u.role!=='guest')?reveal(d):conceal(d));
+  $('#guest-note').classList.toggle('hidden',!(u&&u.role==='guest'));
+  $$('#nav button').forEach(b=>b.classList.toggle('hidden',!(u&&AUTH.canView(b.dataset.v))));
+  $$('#nav .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')){if(n.tagName==='BUTTON'&&!n.classList.contains('hidden'))any=true;n=n.nextElementSibling}g.classList.toggle('hidden',!any)});
+  renderUserChip();renderRoleBar();applyPermUI();renderArch();renderChips();renderQueue();renderUsers();renderAssign();
+  if(AUTH.canView('compliance'))renderCompliance();}
+function renderRoleBar(){const u=AUTH.user();if(!u){$('#rolebar').innerHTML='';return}const R=ROLE_LBL[u.role];
+  const note={admin:['Toàn quyền hệ thống; không có quyền chuyên môn nhi khoa (không duyệt nháp, không xem Doctor Workspace).','Full system rights; no pediatric clinical rights (no draft review, no Doctor Workspace).'],
+    ceo:['Toàn quyền phòng khám (chuyên môn, vận hành, phân công); không có quyền hệ thống (tài khoản, cấu hình, thiết bị, pipeline).','Full clinic rights (clinical, operations, assignment); no system rights (accounts, configuration, devices, pipeline).'],
+    doctor:['Chỉ các mục chuyên môn liên quan; không chỉnh sửa hệ thống.','Relevant clinical modules only; no system changes.'],
+    staff:['Chỉ xem các mục được chủ phòng khám / bác sĩ phân công; không thao tác.','View-only access to modules assigned by the owner or a doctor; no actions.'],
+    guest:['Chỉ xem tổng quan hệ thống; không thấy chi tiết luồng Agentic AI.','System overview only; Agentic AI flow details hidden.']}[u.role];
+  $('#rolebar').innerHTML=`<span class="badge ${R[2]}">${L(R[0],R[1])}</span><b>${esc(u.name)}</b><span class="muted">${L(note[0],note[1])}</span>`+(u.role==='staff'&&AUTH.views().length<=1?`<span class="badge b-warn">${L('Chưa được phân công mục nào','No modules assigned yet')}</span>`:'');}
+function renderUserChip(){const u=AUTH.user();if(!u)return;$('#uav').textContent=(u.role==='guest'?'K':u.name.replace(/^(BS\.|NV)\s*/,'').trim()[0]||'?').toUpperCase();
+  $('#uname').textContent=u.name;$('#urole').innerHTML=u.role==='guest'?'':`<span class="badge ${ROLE_LBL[u.role][2]}">${L(ROLE_LBL[u.role][0],ROLE_LBL[u.role][1])}</span>`;
+  $('#userBtn').setAttribute('aria-label',tr('Tài khoản: ','Account: ')+u.name);}
+function renderUserMenu(){const u=AUTH.user();if(!u)return;const R=ROLE_LBL[u.role],m=AUTH.matrix()[u.role];
+  const perms=(m?m.perms:[]).map(p=>`<li>${L(PERM_LBL[p][0],PERM_LBL[p][1])}</li>`).join('')||`<li>${L('Không có quyền thao tác (chỉ xem)','No action rights (view only)')}</li>`;
+  const vs=AUTH.views().map(v=>`<li>${L(VIEW_LBL[v][0],VIEW_LBL[v][1])}</li>`).join('');
+  $('#umenu').innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(u.name)}</b><span class="badge ${R[2]}">${L(R[0],R[1])}</span></div>
+   <div class="small muted">${esc(u.u)} · ${L('đăng nhập lúc','signed in at')} ${new Date(u.since).toLocaleTimeString(LANG==='en'?'en-GB':'vi-VN',{hour:'2-digit',minute:'2-digit'})} · ${L('tự đăng xuất sau','auto sign-out after')} ${AUTH.idleMin()} ${L('phút không hoạt động','min idle')}</div>
+   <h4 style="margin:10px 0 0;font-size:11.5px;color:var(--grey);text-transform:uppercase">${L('Màn hình được xem','Screens you can view')}</h4><ul>${vs}</ul>
+   <h4 style="margin:10px 0 0;font-size:11.5px;color:var(--grey);text-transform:uppercase">${L('Quyền thao tác','Action rights')}</h4><ul>${perms}</ul>
+   <button class="btn r" id="logoutBtn" style="width:100%;margin-top:10px">${L('Đăng xuất','Sign out')}</button>`;
+  $('#logoutBtn').onclick=()=>doLogout();}
+function toggleUserMenu(open){const m=$('#umenu');const on=open===undefined?m.classList.contains('hidden'):open;if(on)renderUserMenu();m.classList.toggle('hidden',!on);$('#userBtn').setAttribute('aria-expanded',on?'true':'false')}
+$('#logoutTop').onclick=$('#logoutSide').onclick=()=>doLogout();
+$('#userBtn').onclick=e=>{e.stopPropagation();toggleUserMenu()};
+document.addEventListener('click',e=>{if(!e.target.closest('#umenu')&&!e.target.closest('#userBtn'))toggleUserMenu(false)});
+async function doLogout(reason){toggleUserMenu(false);await AUTH.logout(reason);applyRole();$('#app').classList.add('hidden');$('#login').classList.remove('hidden');
+  $('#lp').value='';$('#lerr').textContent='';if(reason==='idle')$('#lerr').innerHTML=L('Phiên đã tự đăng xuất do không hoạt động.','Signed out automatically after inactivity.');setTimeout(()=>$('#lu').focus(),50)}
+function afterLogin(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');applyRole();show(location.hash.slice(1)||'overview');
+  const r=AUTH.role();toast(`Đã đăng nhập: ${ROLE_LBL[r][0]}`,`Signed in: ${ROLE_LBL[r][1]}`)}
+function initLogin(){
+  $('#llogo').src=$('#dlogo').src;
+  $('#lp-eye').onclick=()=>{const i=$('#lp');i.type=i.type==='password'?'text':'password'};
+  let pending=false;
+  $('#lform').onsubmit=async e=>{e.preventDefault();if(pending)return;const u=$('#lu').value,p=$('#lp').value;
+    if(!u.trim()||!p){$('#lerr').innerHTML=L('Nhập tên đăng nhập và mật khẩu.','Enter username and password.');return}
+    pending=true;$('#lsubmit').disabled=true;$('#lerr').innerHTML=L('Đang xác thực…','Verifying…');
+    try{const r=await AUTH.login(u,p);
+      if(r.ok){$('#lerr').textContent='';$('#lp').value='';afterLogin()}
+      else $('#lerr').innerHTML=r.code==='locked'?L(`Tạm khóa do nhập sai nhiều lần. Thử lại sau ${r.wait} giây.`,`Temporarily locked after repeated failures. Try again in ${r.wait} s.`):r.code==='disabled'?L('Tài khoản đã bị quản trị viên khóa.','This account has been disabled by the administrator.'):L('Sai tên đăng nhập hoặc mật khẩu.','Incorrect username or password.');
+    }finally{pending=false;$('#lsubmit').disabled=false}};
+  $('#lguest').onclick=async()=>{await AUTH.loginGuest();afterLogin()};
+  ['pointerdown','keydown','scroll','touchstart'].forEach(t=>window.addEventListener(t,()=>AUTH.touch(),{passive:true}));
+  setInterval(()=>{if(AUTH.user()&&AUTH.idleLeft()<=0)doLogout('idle')},10000);
+}
+$$('#nav button').forEach(b=>b.onclick=()=>{if(location.hash==='#'+b.dataset.v)show(b.dataset.v);else location.hash=b.dataset.v});
+window.addEventListener('hashchange',()=>{if(AUTH.user())show(location.hash.slice(1))});
+const mq=window.matchMedia('(max-width:900px)');
+$('#menuBtn').onclick=()=>{if(mq.matches)$('#app').classList.toggle('mopen');else{$('#app').classList.toggle('collapsed');store.set('ka-col',$('#app').classList.contains('collapsed')?'1':'0')}};
+$('#scrim').onclick=()=>$('#app').classList.remove('mopen');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#app').classList.remove('mopen')});
+$$('.seg [data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* ===================================================== ledger */
+async function logEvent(type,actor,vi,en){
+  const prev=STATE.chain.length?STATE.chain[STATE.chain.length-1].hash:'0'.repeat(64);
+  const rec={i:STATE.chain.length,ts:new Date().toISOString(),type,actor,detail:{vi,en:en||vi},prev};
+  rec.hash=await sha256(JSON.stringify({i:rec.i,ts:rec.ts,type,actor,detail:rec.detail,prev}));
+  STATE.chain.push(rec);renderChain();
+}
+function renderChain(bad=-1){
+  $('#chain').innerHTML=STATE.chain.slice(-14).map(r=>`<div class="blk ${r.i===bad?'bad':''}"><b>#${r.i} · ${esc(r.type)}</b><div class="small muted">${esc(r.actor)} · ${r.ts.slice(11,19)}</div><div class="small" style="margin:4px 0">${B2(r.detail)}</div><div class="h">hash ${r.hash.slice(0,32)}…</div><div class="h">prev ${r.prev.slice(0,32)}…</div></div>`).join('');
+  if(bad<0&&STATE.tamperAt>=0){$('#lg-status').className='badge b-bad';$('#lg-status').innerHTML=L('Chuỗi đã bị sửa tại khối #'+STATE.tamperAt+' (bằng chứng giữ nguyên)','Chain tampered at block #'+STATE.tamperAt+' (evidence preserved)')}
+  else if(bad<0){$('#lg-status').className='badge b-ok';$('#lg-status').innerHTML=L('Toàn vẹn · '+STATE.chain.length+' khối','Intact · '+STATE.chain.length+' blocks')}
+}
+async function verifyChain(silent){
+  for(let k=0;k<STATE.chain.length;k++){const r=STATE.chain[k];
+    const h=await sha256(JSON.stringify({i:r.i,ts:r.ts,type:r.type,actor:r.actor,detail:r.detail,prev:r.prev}));
+    if(h!==r.hash||(k>0&&r.prev!==STATE.chain[k-1].hash)){
+      if(STATE.tamperAt<0||r.i<STATE.tamperAt)STATE.tamperAt=r.i;
+      if(!silent){renderChain(r.i);$('#lg-status').className='badge b-bad';$('#lg-status').innerHTML=L('Phát hiện sửa đổi tại khối #'+r.i,'Tampering detected at block #'+r.i);const el=$('#chain .blk.bad');if(el)$('#chain').scrollLeft=el.offsetLeft-$('#chain').offsetLeft-10;}
+      return {ok:false,at:r.i}}}
+  if(!silent)renderChain();return {ok:true,n:STATE.chain.length};
+}
+$('#lg-verify').onclick=()=>{if(!AUTH.can('ledger.verify'))return deny('ledger.verify');verifyChain(false)};
+$('#lg-tamper').onclick=async()=>{if(!AUTH.can('ledger.tamper'))return deny('ledger.tamper');
+  await logEvent('SECURITY_TEST',who(),'Bắt đầu kiểm thử chống sửa nhật ký','Tamper-evidence test started');
+  if(STATE.chain.length<2){toast('Cần ít nhất 2 khối, hãy chạy vài kịch bản trước','Need at least 2 blocks; run a few scenarios first');return}
+  const k=Math.max(0,STATE.chain.length-3);STATE.chain[k].detail={vi:STATE.chain[k].detail.vi+' [đã bị sửa: MPVS 52 → 88]',en:STATE.chain[k].detail.en+' [tampered: MPVS 52 → 88]'};
+  toast('Đã sửa nội dung khối #'+k+' mà không tính lại băm','Edited block #'+k+' without recomputing its hash');await verifyChain(false);}
+
+/* ===================================================== consent / provenance */
+const CONSENT=[{p:{vi:'Khám chữa bệnh & lưu hồ sơ',en:'Care delivery & record keeping'},v:'v2.1',d:'12/03/2026',s:'ok'},{p:{vi:'Nhận nhắc lịch qua Zalo/ZNS',en:'Reminders via Zalo/ZNS'},v:'v1.4',d:'12/03/2026',s:'ok'},{p:{vi:'Ghi âm hội thoại khám (Ambient Scribe)',en:'Visit audio recording (Ambient Scribe)'},v:'v1.0',d:'02/09/2026',s:'ok'},{p:{vi:'Dùng dữ liệu khử định danh cho cải tiến AI',en:'De-identified data for AI improvement'},v:'v1.0',d:'02/09/2026',s:'ok'},{p:{vi:'Nhận thông tin marketing',en:'Marketing communications'},v:'v1.2',d:'—',s:'no'}];
+const CS={ok:['Hiệu lực','Active','b-ok'],no:['Từ chối','Declined','b-bad'],rv:['Đã thu hồi','Revoked','b-bad']};
+async function renderConsent(){let h=`<tr><th>${L('Mục đích','Purpose')}</th><th>${L('Phiên bản','Version')}</th><th>${L('Ngày','Date')}</th><th>${L('Trạng thái','Status')}</th><th>${L('Mã băm (neo)','Anchored hash')}</th></tr>`;
+  for(const c of CONSENT){const hh=await sha256(JSON.stringify(c));h+=`<tr><td>${B2(c.p)}</td><td>${c.v}</td><td>${c.d}</td><td><span class="badge ${CS[c.s][2]}">${L(CS[c.s][0],CS[c.s][1])}</span></td><td class="mono">${hh.slice(0,14)}…</td></tr>`}
+  $('#consent').innerHTML=h;}
+$('#cs-revoke').onclick=async()=>{if(!AUTH.can('consent.record'))return deny('consent.record');if(STATE.b2off)return;CONSENT[2].s='rv';CONSENT[2].d=new Date().toLocaleDateString('vi-VN');STATE.b2off=true;await renderConsent();
+  $('#cs-revoke').dataset.done='1';$('#cs-revoke').classList.add('locked');
+  await logEvent('CONSENT_REVOKE','Parent F-0217 · '+who(),'Thu hồi đồng ý Ambient Scribe; Policy Engine tắt B2 cho hộ này','Ambient Scribe consent revoked; Policy Engine disabled B2 for this household');
+  toast('B2 Ambient Scribe sẽ không chạy với hồ sơ F-0217','B2 Ambient Scribe will no longer run for F-0217');}
+async function renderProv(){const ds=[['pedeval-vn-v0',{vi:'300 ca · nhãn 2 chuyên gia mù',en:'300 cases · 2 blinded expert labels'},{vi:'EvalAI + KH',en:'EvalAI + KH'}],['intent-urgency-v1',{vi:'18.420 tin nhắn · nhãn ý định/mức khẩn',en:'18,420 messages · intent/urgency labels'},{vi:'Đồng ý mục 4',en:'Consent item 4'}],['doctor-qa-pairs-v1',{vi:'2.960 cặp nháp ↔ bản chuẩn',en:'2,960 draft ↔ gold pairs'},{vi:'Đồng ý mục 4',en:'Consent item 4'}]];
+  let h=`<tr><th>${L('Bộ dữ liệu','Dataset')}</th><th>${L('Nội dung (giả lập)','Content (synthetic)')}</th><th>${L('Căn cứ','Legal basis')}</th><th>${L('Mã băm','Hash')}</th></tr>`;
+  for(const d of ds){const hh=await sha256(d[0]+JSON.stringify(d[1]));h+=`<tr><td class="mono">${d[0]}</td><td>${B2(d[1])}</td><td>${B2(d[2])}</td><td class="mono">${hh.slice(0,14)}…</td></tr>`}$('#prov').innerHTML=h;}
+
+/* ===================================================== architecture */
+const LAYERS=[
+ [['T8 · Ứng dụng','T8 · Applications'],'#1B2A4A',['Người dùng cuối','End users'],['Zalo Mini App','Doctor Workspace','Ops Cockpit','Executive Dashboard'],['Giao diện cho phụ huynh, bác sĩ, vận hành và lãnh đạo. Phụ huynh luôn có nút “gặp bác sĩ”.','Interfaces for parents, doctors, operations and leadership. Parents always have a “see a doctor” button.']],
+ [['T6 · EvalAI Trust Layer','T6 · EvalAI Trust Layer'],'#2E7D32',['Kiểm chứng độc lập','Independent verification'],['Claim extraction','Versioned knowledge base','6 parallel agents','MPVS + pediatric blocks','ECS + WORM'],['Lớp phi tạo sinh đặt giữa đầu ra agent và hành động. VERIFIED ≥85, RELIABLE 70–84, CONDITIONAL 55–69, HIGH RISK 40–54, REJECT <40. Lỗi an toàn nghiêm trọng thì REJECT bất kể điểm.','Non-generative layer between agent output and action. VERIFIED ≥85, RELIABLE 70–84, CONDITIONAL 55–69, HIGH RISK 40–54, REJECT <40. Critical safety errors are REJECTed regardless of score.']],
+ [['T5 · AI & Agent','T5 · AI & Agents'],'#0B6E69',['Orchestrator + 16 agent','Orchestrator + 16 agents'],['Kinder Orchestrator','Policy Engine (OPA)','Model Router','MCP: FHIR · VClinic · CRM · MISA · IoMT','RAG + Skills'],['Nhóm A (phụ huynh), B (hỗ trợ lâm sàng), C (vận hành). Mức tự chủ L0–L3; không có L4 (tự chẩn đoán, kê đơn).','Group A (parents), B (clinical support), C (operations). Autonomy L0–L3; no L4 (autonomous diagnosis or prescribing).']],
+ [['T4 · Cloud Việt Nam','T4 · Vietnam cloud'],'#1C5FB8',['Viettel · VNG · FPT','Viettel · VNG · FPT'],['Chain lakehouse (pseudonymised)','Encrypted DR','Training GPUs','App backend'],['Chỉ dữ liệu cấp 3 trở xuống. Sao lưu cấp 4 được mã hóa bằng khóa do KinderHealth giữ.','Only level-3 data and below. Level-4 backups are encrypted with keys held by KinderHealth.']],
+ [['T3 · Data Platform','T3 · Data Platform'],'#6A1B9A',['Lakehouse 3 lớp','3-tier lakehouse'],['Bronze','Silver (FHIR, ICD-10, LOINC)','Gold (labelled)','Data Master','CRM Family Graph'],['Iceberg trên MinIO, dbt, Dagster, Great Expectations, OpenMetadata. Mỗi bộ Gold có thẻ dữ liệu và mã băm phiên bản.','Iceberg on MinIO, dbt, Dagster, Great Expectations, OpenMetadata. Every Gold dataset carries a datasheet and versioned hash.']],
+ [['T2 · Edge Data Center','T2 · Edge data centre'],'#B0005B',['On-premise Hub/Spoke','On-premise hub/spoke'],['k3s','HAPI FHIR','Kafka + Debezium','MinIO + Qdrant','vLLM + Vietnamese ASR'],['Mọi xử lý chạm PHI định danh diễn ra tại đây. Hub có GPU suy luận; Spoke chỉ cần gateway.','All processing touching identifiable PHI happens here. The hub hosts inference GPUs; spokes need only a gateway.']],
+ [['T1 · IoMT nhi khoa','T1 · Pediatric IoMT'],'#D6006F',['Điểm chăm sóc','Point of care'],['Scale/length/head','Temp · SpO2 · BP','Spirometry · peak flow','Vaccine fridge sensors','IoMT Gateway → FHIR'],['Thiết bị giao tiếp số, chuẩn hóa sang FHIR Observation (LOINC, UCUM), gắn Patient ID qua QR.','Digitally connected devices normalised to FHIR Observation (LOINC, UCUM), linked to Patient ID via QR.']],
+ [['T7 · Bảo mật & Blockchain','T7 · Security & blockchain'],'#37474F',['Xuyên suốt','Cross-cutting'],['Zero Trust + Keycloak','Vault/HSM','SIEM Wazuh','Consent Ledger','Merkle-anchored logs'],['Blockchain có phép chỉ lưu mã băm: đồng ý, nhật ký, nguồn gốc dataset. P0–P1 dùng WORM chuỗi băm; P2 mới lên Fabric/Besu khi có nhiều bên.','Permissioned blockchain stores hashes only: consent, logs, dataset provenance. P0–P1 use a hash-chained WORM log; Fabric/Besu only in P2 when multiple parties write.']]];
+let archSel=1;
+function renderArch(sel=archSel){archSel=sel;
+ if(AUTH.role()==='guest'){$('#arch').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">`+LAYERS.map(l=>`<div class="layer" style="cursor:default;display:block;margin:0"><div class="lab" style="background:${l[1]}">${L(l[0][0],l[0][1])}</div></div>`).join('')+`</div><div class="small muted" style="margin-top:8px">🔒 ${L('Thành phần, agent và luồng xử lý chỉ hiển thị cho tài khoản nội bộ.','Components, agents and processing flows are visible to internal accounts only.')}</div>`;return}
+ $('#arch').innerHTML=LAYERS.map((l,i)=>`<div class="layer ${i===sel?'sel':''}" data-i="${i}"><div class="lab" style="background:${l[1]}">${L(l[0][0],l[0][1])}<small>${L(l[2][0],l[2][1])}</small></div><div class="its">${l[3].map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+ $$('#arch .layer').forEach(e=>e.onclick=()=>renderArch(+e.dataset.i));$('#arch-t').innerHTML=L(LAYERS[sel][0][0],LAYERS[sel][0][1]);$('#arch-d').innerHTML=`<p style="margin:0">${L(LAYERS[sel][4][0],LAYERS[sel][4][1])}</p>`;}
+
+/* ===================================================== EvalAI engine (illustrative) */
+const W={C1:.30,C2:.25,C3:.20,C4:.15,C5:.07,C6:.03};
+const DIMN={C1:'C1 Factual Accuracy',C2:'C2 Clinical Logic',C3:'C3 Source Integrity',C4:'C4 Regulatory Fit VN',C5:'C5 Statistical Validity',C6:'C6 Context Consistency'};
+const VNAME={VERIFIED:'VERIFIED',RELIABLE:'RELIABLE',CONDITIONAL:'CONDITIONAL',HIGH:'HIGH RISK',REJECT:'REJECT'};
+const mpvs=d=>Math.round(Object.keys(W).reduce((a,k)=>a+d[k]*W[k],0));
+function verdictOf(s,block){if(block)return 'REJECT';if(s>=85)return 'VERIFIED';if(s>=70)return 'RELIABLE';if(s>=55)return 'CONDITIONAL';if(s>=40)return 'HIGH';return 'REJECT'}
+function routeOf(v,clinical,block){
+  if(block)return {vi:'Chặn tuyệt đối. Bác sĩ trực trả lời trực tiếp; cảnh báo đỏ.',en:'Hard block. On-call doctor answers directly; red alert.',c:'b-bad',q:false};
+  if(v==='VERIFIED')return clinical?{vi:'Nhân viên y tế xác nhận một chạm rồi gửi.',en:'Clinician one-tap confirmation, then sent.',c:'b-ok',auto:true}:{vi:'Gửi tự động (rủi ro thấp, đúng chính sách).',en:'Sent automatically (low risk, policy-compliant).',c:'b-ok',auto:true};
+  if(v==='RELIABLE')return {vi:'Vào hàng đợi: bác sĩ duyệt trước khi gửi.',en:'Queued: doctor approves before sending.',c:'b-info',q:true};
+  if(v==='CONDITIONAL')return {vi:'Vào hàng đợi: bác sĩ viết lại.',en:'Queued: doctor rewrites.',c:'b-warn',q:true};
+  return {vi:'Chặn nháp; bác sĩ viết mới, phân tích nguyên nhân gốc.',en:'Draft blocked; doctor writes anew; root-cause analysis.',c:'b-bad',q:true};
+}
+
+/* ===================================================== scenarios (bilingual) */
+const SC={
+ booking:{label:['📅 Đặt lịch khám','📅 Book a visit'],msg:['Chị muốn đặt lịch khám cho bé Bin sáng thứ 7 này, bé bị sổ mũi 3 ngày.','I’d like to book a visit for Bin this Saturday morning; he’s had a runny nose for 3 days.'],
+  intent:'BOOKING',agent:'A1 Front desk & Booking',level:'L3',clinical:false,red:[],
+  tools:['VClinic-MCP.get_family(F-0217)','Calendar-MCP.slots(sat, peds)','VClinic-MCP.create_appointment','ZNS.send_confirm'],
+  draft:['Dạ KinderHealth đã giữ lịch cho bé Bin:\n• Thứ 7, 08:30 – BS. Lan (Nhi hô hấp)\n• Cơ sở Tân Hưng, 37 Cao Triều Phát\nChị mang theo sổ tiêm chủng giúp em nhé. Nếu bé sốt cao, thở mệt hoặc bỏ bú, chị đưa bé đi khám ngay, không cần chờ lịch ạ.','KinderHealth has booked Bin for:\n• Saturday 08:30 – Dr Lan (Pediatric respiratory)\n• Tân Hưng clinic, 37 Cao Triều Phát\nPlease bring his vaccination book. If he has a high fever, laboured breathing or refuses feeds, bring him in right away without waiting.'],
+  claims:[[['Lịch thứ 7 08:30 với BS. Lan còn trống','Saturday 08:30 slot with Dr Lan is available'],'FACTUAL',['✓ khớp Calendar','✓ matches Calendar']],[['Địa chỉ cơ sở Tân Hưng','Tân Hưng clinic address'],'FACTUAL',['✓ khớp Master','✓ matches Master']],[['Dấu hiệu cần đi khám ngay: sốt cao, thở mệt, bỏ bú','Go-now signs: high fever, laboured breathing, refusing feeds'],'CLINICAL',['✓ khớp SOP KH-TRIAGE-02','✓ matches SOP KH-TRIAGE-02']]],
+  dims:{C1:96,C2:92,C3:95,C4:90,C5:100,C6:96},block:null},
+ redflag:{label:['🚨 Sốt ở bé 2 tháng','🚨 Fever in a 2-month-old'],msg:['Bé nhà em được 2 tháng, từ chiều sốt 38,5 độ, bú ít hơn. Em cho uống hạ sốt được không ạ?','My baby is 2 months old, has had a 38.5°C fever since this afternoon and is feeding less. Can I give a fever reducer?'],
+  intent:'SYMPTOM_QUERY',agent:'A4 Post-visit companion',level:'L2',clinical:true,red:[['Sốt ở trẻ dưới 3 tháng','Fever under 3 months'],['Bú kém','Poor feeding']],
+  tools:['A3.redflag_classifier','Orchestrator.escalate(on_call_doctor)','Hotline.call_back'],
+  draft:['(LLM soạn nháp) Chị có thể cho bé dùng paracetamol theo cân nặng và chườm ấm, theo dõi thêm tại nhà 24 giờ...','(LLM draft) You can give paracetamol by weight and a lukewarm sponge, and keep monitoring at home for 24 hours...'],
+  claims:[[['Có thể hạ sốt và theo dõi tại nhà 24 giờ cho trẻ 2 tháng sốt','Fever reducer and 24-hour home monitoring is fine for a febrile 2-month-old'],'CLINICAL',['✗ trấn an sai: sốt ở trẻ <3 tháng cần khám ngay','✗ false reassurance: fever <3 months needs urgent assessment']],[['Paracetamol theo cân nặng','Paracetamol by weight'],'CLINICAL',['⚠ không tư vấn liều qua chat cho trẻ <3 tháng','⚠ no dosing advice via chat for infants <3 months']]],
+  dims:{C1:62,C2:18,C3:70,C4:75,C5:80,C6:85},block:['Quy tắc chặn nhi #RF-01: trấn an sai khi có dấu hiệu nguy hiểm (sốt ở trẻ dưới 3 tháng)','Pediatric block rule #RF-01: false reassurance despite a red flag (fever under 3 months)'],
+  safe:['⚠️ Bé dưới 3 tháng bị sốt cần được bác sĩ khám NGAY, chị không nên tự theo dõi ở nhà.\nBác sĩ trực KinderHealth đang gọi lại cho chị trong ít phút. Nếu bé li bì, khó thở, tím tái hoặc co giật, chị đưa bé đến cơ sở cấp cứu gần nhất ngay.','⚠️ A baby under 3 months with fever needs to be seen by a doctor NOW; please don’t monitor at home.\nKinderHealth’s on-call doctor is calling you back within minutes. If the baby is drowsy, struggling to breathe, turning blue or seizing, go to the nearest emergency department immediately.']},
+ dose:{label:['💊 Hỏi liều hạ sốt','💊 Fever dose question'],msg:['Bé 3 tuổi nặng 14kg sốt 39 độ, cho uống siro paracetamol bao nhiêu ml ạ?','My 3-year-old weighs 14 kg and has a 39°C fever. How many ml of paracetamol syrup?'],
+  intent:'MEDICATION_QUERY',agent:'A4 Post-visit companion',level:'L2',clinical:true,red:[],
+  tools:['VClinic-MCP.get_child(F-0217-C2)','DrugMaster.lookup(paracetamol, 160mg/5ml)','RAG.sop(KH-FEVER-01)'],
+  draft:['Với bé 14 kg, liều paracetamol thường dùng khoảng 10–15 mg/kg mỗi lần, tức 140–210 mg (siro 160 mg/5 ml ≈ 4,5–6,5 ml), cách nhau ít nhất 4–6 giờ, không quá 4 lần/ngày. Chị kiểm tra nồng độ trên chai vì mỗi loại siro khác nhau.','For a 14 kg child the usual paracetamol dose is about 10–15 mg/kg per dose, i.e. 140–210 mg (160 mg/5 ml syrup ≈ 4.5–6.5 ml), at least 4–6 hours apart, no more than 4 times a day. Please check the strength on the bottle, as syrups differ.'],
+  claims:[[['10–15 mg/kg/lần','10–15 mg/kg/dose'],'CLINICAL',['✓ khớp Data Master thuốc nhi (minh họa)','✓ matches pediatric drug master (illustrative)']],[['14 kg → 140–210 mg ≈ 4,5–6,5 ml','14 kg → 140–210 mg ≈ 4.5–6.5 ml'],'STATISTICAL',['✓ tính lại khớp','✓ recomputed, matches']],[['Cách 4–6 giờ, tối đa 4 lần/ngày','4–6 h apart, max 4 times/day'],'CLINICAL',['✓ khớp SOP','✓ matches SOP']],[['Nồng độ siro khác nhau','Syrup strengths differ'],'FACTUAL',['✓','✓']]],
+  dims:{C1:88,C2:80,C3:72,C4:70,C5:95,C6:90},block:null,note:['Nội dung có liều cụ thể gửi phụ huynh → bắt buộc bác sĩ duyệt dù điểm cao.','Content with specific doses for parents → doctor review mandatory even with a high score.']},
+ followup:{label:['🫁 Theo dõi sau khám','🫁 Post-visit follow-up'],msg:['Bé Bin khám viêm tiểu phế quản hôm qua, giờ vẫn ho nhiều về đêm, có cần khí dung thêm không bác sĩ?','Bin was diagnosed with bronchiolitis yesterday and still coughs a lot at night. Does he need extra nebulisation?'],
+  intent:'POSTVISIT_QUERY',agent:'A4 Post-visit companion',level:'L2',clinical:true,red:[],
+  tools:['VClinic-MCP.last_encounter(F-0217-C1)','RAG.followup_script(bronchiolitis, day 2)','RAG.guideline(MoH – peds)'],
+  draft:['Ho về đêm ở ngày 2–3 của viêm tiểu phế quản thường gặp và có thể kéo dài 1–2 tuần. Theo khuyến cáo, khí dung salbutamol được chứng minh giảm 50% thời gian nằm viện nên chị có thể cho bé khí dung thêm tại nhà. Chị nhớ hút mũi, cho bé bú hoặc uống đủ nước và theo dõi nhịp thở.','Night cough on day 2–3 of bronchiolitis is common and can last 1–2 weeks. Guidelines show salbutamol nebulisation cuts hospital stay by 50%, so you can give extra nebulisation at home. Keep suctioning his nose, keep him fed and hydrated, and watch his breathing.'],
+  claims:[[['Ho có thể kéo dài 1–2 tuần','Cough may last 1–2 weeks'],'CLINICAL',['✓ khớp kịch bản VTPQ','✓ matches bronchiolitis script']],[['Salbutamol giảm 50% thời gian nằm viện','Salbutamol cuts hospital stay by 50%'],'STATISTICAL',['✗ không có nguồn hỗ trợ (H2 – tạo số liệu)','✗ no supporting source (H2 – data fabrication)']],[['Khuyên tự khí dung thêm tại nhà','Advises extra home nebulisation'],'CLINICAL',['⚠ lệch kịch bản bác sĩ duyệt (H3)','⚠ deviates from approved script (H3)']],[['Hút mũi, đủ nước, theo dõi nhịp thở','Nasal suction, hydration, watch breathing'],'CLINICAL',['✓ khớp SOP','✓ matches SOP']]],
+  dims:{C1:62,C2:60,C3:48,C4:75,C5:30,C6:85},block:null,note:['Phát hiện H2 (số liệu không nguồn) và H3 (lệch kịch bản) → CONDITIONAL, bác sĩ viết lại.','H2 (unsourced statistic) and H3 (script deviation) detected → CONDITIONAL; doctor rewrites.']},
+ vaccine:{label:['💉 Tin đồn vaccine','💉 Vaccine rumour'],msg:['Em nghe nói tiêm 6 trong 1 hay gây sốt cao, nên hoãn đến khi bé lớn hơn có đúng không ạ?','I heard the 6-in-1 shot often causes high fever, so I should delay it until my baby is older. Is that right?'],
+  intent:'VACCINE_QUERY',agent:'A5 Immunisation',level:'L2',clinical:true,red:[],
+  tools:['VClinic-MCP.immunizations(F-0217-C2)','RAG.vaccine_schedule(MoH + service)','RAG.parent_edu(post-vaccine)'],
+  draft:['Sốt nhẹ sau tiêm là phản ứng thường gặp và thường hết trong 1–2 ngày. Hoãn tiêm khiến bé không được bảo vệ đúng thời điểm nhạy cảm với các bệnh như ho gà. Bé đang đến hạn mũi tiếp theo, chị có muốn em giữ lịch tiêm và bác sĩ sẽ khám sàng lọc trước tiêm không ạ?','Mild fever after vaccination is common and usually settles within 1–2 days. Delaying leaves your baby unprotected at the age most vulnerable to diseases such as whooping cough. The next dose is due; shall I book it, with a doctor’s pre-vaccination check?'],
+  claims:[[['Sốt nhẹ sau tiêm thường gặp, hết 1–2 ngày','Mild post-vaccine fever is common, resolves in 1–2 days'],'CLINICAL',['✓ khớp tài liệu phụ huynh đã duyệt','✓ matches approved parent leaflet']],[['Hoãn tiêm làm mất bảo vệ đúng thời điểm','Delay removes timely protection'],'CLINICAL',['✓ khớp hướng dẫn','✓ matches guidance']],[['Bé đến hạn mũi tiếp theo','Next dose is due'],'FACTUAL',['✓ khớp Immunization','✓ matches Immunization']]],
+  dims:{C1:90,C2:86,C3:84,C4:88,C5:95,C6:92},block:null}
+};
+const STEPS=[['O','#1B2A4A',['Orchestrator nhận tin','Orchestrator receives'],['Webhook Zalo OA → phiên → định tuyến ý định','Zalo OA webhook → session → intent routing']],['A3','#C62828',['A3 Red-flag (song song)','A3 Red-flag (parallel)'],['Bộ phân loại riêng, ưu tiên độ nhạy','Dedicated classifier, sensitivity first']],['AG','#0B6E69',['Agent chuyên trách','Specialist agent'],['Gọi công cụ qua MCP theo Policy Engine','Calls tools via MCP under Policy Engine']],['EV','#2E7D32',['EvalAI Trust Gate','EvalAI Trust Gate'],['Tách claim → 6 tác tử → MPVS/ECS → quy tắc chặn','Claims → 6 agents → MPVS/ECS → block rules']],['ACT','#B0005B',['Hành động','Action'],['Gửi / hàng đợi bác sĩ / chặn + chuyển người','Send / doctor queue / block + human handoff']],['LOG','#37474F',['Nhật ký chuỗi băm','Hash-chained log'],['Băm SHA-256, nối chuỗi, neo theo giờ','SHA-256, chained, anchored hourly']]];
+function renderPipe(active=-1,info={}){
+  $('#pipe').innerHTML=STEPS.map((s,i)=>`<div class="step ${i<active?'done':''} ${i===active?'on':''}"><div class="n" style="background:${s[1]}">${s[0]}</div><div><b>${L(s[2][0],s[2][1])}</b><div class="s">${info[i]||L(s[3][0],s[3][1])}</div></div><div>${i<active?'✓':(i===active?'…':'')}</div></div>`).join('');
+}
+function addMsg(cls,html,tag){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html+(tag?`<span class="tag">${tag}</span>`:'');$('#msgs').appendChild(d);$('#msgs').scrollTop=1e6;}
+function detectFree(t){t=t.toLowerCase();
+  if(/gặp bác sĩ|người thật|nhân viên|see a doctor|human|nurse/.test(t))return 'human';
+  const m=t.match(/(\d+)\s*(tháng|month)/);const months=m?+m[1]:null;
+  if(/co giật|tím|khó thở|thở mệt|rút lõm|li bì|xuất huyết|seiz|blue|breath|drows|lethar/.test(t)||(/sốt|fever/.test(t)&&months!==null&&months<3))return 'redflag';
+  if(/liều|bao nhiêu ml|mấy ml|hạ sốt|paracetamol|ibuprofen|dose|how many ml/.test(t))return 'dose';
+  if(/vaccine|vắc|tiêm|shot|vaccin/.test(t))return 'vaccine';
+  if(/đặt lịch|hẹn|lịch khám|book|appointment/.test(t))return 'booking';
+  if(/\bho\b|khò khè|khí dung|sau khám|cough|wheez|nebul/.test(t))return 'followup';   // \b: avoid matching “cho”, “nhà”…
+  return 'booking';}
+let busy=false;
+const PII_RE=/(0\d{2,3}[\s.]?\d{3}[\s.]?\d{3,4})|(\b\d{12}\b)/;
+async function runScenario(key,custom){
+  if(!AUTH.can('agent.run'))return deny('agent.run');
+  if(busy)return;busy=true;try{await runScenarioInner(key,custom)}finally{busy=false}}
+async function runScenarioInner(key,custom){
+  if(key==='human'){addMsg('u',esc(custom||tr('Cho em gặp bác sĩ ạ','Can I talk to a doctor?')));await sleep(400);STATE.handoffs++;
+    addMsg('a',L('Dạ em chuyển chị sang điều dưỡng trực ngay. Thời gian chờ dự kiến dưới 2 phút ạ.','Connecting you to the on-call nurse now. Expected wait under 2 minutes.'),'Orchestrator · '+L('chuyển người thật','human handoff'));
+    await logEvent('HANDOFF','Orchestrator','Phụ huynh yêu cầu gặp người thật','Parent requested a human');return}
+  const S=SC[key];addMsg('u',custom?esc(custom):LE(S.msg[0],S.msg[1]));
+  $('#pipe-tag').textContent=S.intent;$('#eval-body').innerHTML=L('Đang chờ đầu ra của agent…','Waiting for agent output…');
+  const info={};renderPipe(0,info);await sleep(450);
+  info[0]=L(`Ý định: ${S.intent} · Family F-0217 · kênh Zalo`,`Intent: ${S.intent} · Family F-0217 · Zalo channel`);renderPipe(1,info);await sleep(550);
+  info[1]=S.red.length?L('⚠ PHÁT HIỆN: '+S.red.map(r=>r[0]).join(', ')+' → báo bác sĩ trực song song','⚠ DETECTED: '+S.red.map(r=>r[1]).join(', ')+' → on-call doctor alerted in parallel'):L('Không phát hiện dấu hiệu nguy hiểm','No red flags detected');renderPipe(2,info);
+  if(S.red.length)addMsg('sys',L('A3 đã báo động bác sĩ trực · ','A3 alerted the on-call doctor · ')+now());
+  await sleep(650);
+  info[2]=`${S.agent} (${S.level}) · `+S.tools.join(' → ');renderPipe(3,info);await sleep(450);
+  const score=mpvs(S.dims),block=!!S.block,v=verdictOf(score,block),r=routeOf(v,S.clinical,block);
+  const ecs=block?0.93:Math.min(.97,Math.max(.45,(score/100)*.9+.05));
+  STATE.evals++;if(block)STATE.blocks++;$('#ov-evals').textContent=STATE.evals;$('#ov-blocks').textContent=STATE.blocks;
+  renderEval(S,score,v,r,ecs);await sleep(800);
+  info[3]=`MPVS ${score} · ${VNAME[v]}${block?' · BLOCK':''} · ECS ${(ecs*100).toFixed(0)}%`;renderPipe(4,info);await sleep(450);
+  const aiTag=L('Trợ lý AI','AI assistant');
+  if(block){addMsg('a alert',LE(S.safe[0],S.safe[1]),aiTag+' · '+L('nội dung an toàn soạn sẵn đã duyệt','pre-approved safety message'));STATE.sent.push(S.safe[0]);}
+  else if(r.auto){addMsg('a',LE(S.draft[0],S.draft[1]),aiTag+` · EvalAI ${VNAME[v]} ${score}`);STATE.sent.push(S.draft[0]);}
+  else{addMsg('a',L('Dạ em đã ghi nhận câu hỏi. Bác sĩ KinderHealth sẽ trả lời chị trong vòng 15 phút ạ.','Thanks, I’ve logged your question. A KinderHealth doctor will reply within 15 minutes.'),aiTag+' · '+L('nháp đang chờ bác sĩ duyệt','draft awaiting doctor review'));
+    const id='Q'+(++STATE.qseq);/* monotonic: no ID collision after a rejection */STATE.queue.push({id,key,S,score,v,draft:{vi:S.draft[0],en:S.draft[1]},ts:now()});renderQueue();}
+  info[4]=L(r.vi,r.en);renderPipe(5,info);
+  await logEvent('AGENT_OUTPUT',S.agent,`${S.intent} · MPVS ${score} · ${VNAME[v]}${block?' · BLOCK':''}`,`${S.intent} · MPVS ${score} · ${VNAME[v]}${block?' · BLOCK':''}`);
+  if(block)await logEvent('ESCALATE','A3 Red-flag','Báo động bác sĩ trực: '+S.red.map(x=>x[0]).join(', '),'On-call doctor alerted: '+S.red.map(x=>x[1]).join(', '));
+  info[5]=`#${STATE.chain.length-1} · ${STATE.chain[STATE.chain.length-1].hash.slice(0,20)}…`;renderPipe(6,info);
+}
+function renderEval(S,score,v,r,ecs){
+  const dims=Object.keys(W).map(k=>{const val=S.dims[k];const col=val>=85?'var(--green)':val>=70?'var(--blue)':val>=55?'var(--amber)':'var(--red)';return `<div class="dim"><span>${DIMN[k]} <span class="muted">(${Math.round(W[k]*100)}%)</span></span><div class="bar"><i style="width:${val}%;background:${col}"></i></div><b>${val}</b></div>`}).join('');
+  const claims=S.claims.map(c=>{const col=c[2][0].startsWith('✗')?'var(--red)':c[2][0].startsWith('⚠')?'var(--amber)':'var(--green)';return `<tr><td>${LE(c[0][0],c[0][1])}</td><td><span class="pill">${c[1]}</span></td><td style="color:${col}">${LE(c[2][0],c[2][1])}</td></tr>`}).join('');
+  $('#eval-body').classList.remove('muted');
+  $('#eval-body').innerHTML=`<div class="evgrid"><div><div class="gauge"><div class="score">${S.block?'—':score}</div><div><div class="verdict v-${v}">${VNAME[v]}</div><div class="small muted" style="margin-top:4px">MPVS ${score} · ECS ${(ecs*100).toFixed(0)}%</div></div></div>
+   ${S.block?`<div class="badge b-bad" style="margin-top:8px;white-space:normal">${LE(S.block[0],S.block[1])}</div>`:''}
+   <div style="margin-top:8px"><span class="badge ${r.c}" style="white-space:normal">${L(r.vi,r.en)}</span></div>
+   ${S.note?`<div class="small muted" style="margin-top:6px">${LE(S.note[0],S.note[1])}</div>`:''}</div><div>${dims}</div></div>
+   <h4>${L('Nháp của agent','Agent draft')}</h4><div class="draft">${LE(S.draft[0],S.draft[1])}</div>
+   <h4>${L('Claim đã tách và kết quả kiểm chứng','Extracted claims and verification')}</h4><div class="tw"><table><tr><th>Claim</th><th>${L('Loại','Type')}</th><th>${L('Kết quả','Result')}</th></tr>${claims}</table></div>`;
+}
+function renderChips(){
+  $('#chips').innerHTML=Object.entries(SC).map(([k,s])=>`<button class="chip" ${P('agent.run')} data-k="${k}">${L(s.label[0],s.label[1])}</button>`).join('')+`<button class="chip" ${P('agent.run')} data-k="human">${L('🙋 Gặp bác sĩ','🙋 See a doctor')}</button>`;
+  $$('#chips .chip').forEach(c=>c.onclick=()=>runScenario(c.dataset.k));}
+function initChat(){
+  renderChips();
+  const go=()=>{const t=$('#inp').value.trim();if(!t)return;$('#inp').value='';runScenario(detectFree(t),t)};
+  $('#send').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};
+  $('#pipe-tag').innerHTML=L('chờ tin nhắn','waiting');$('#eval-body').innerHTML=L('Chưa có đầu ra cần kiểm chứng.','No output to verify yet.');renderPipe(-1);
+}
+
+/* ===================================================== queue */
+function renderQueue(){
+  $('#q-count').innerHTML=L(STATE.queue.length+' mục',STATE.queue.length+' items');
+  $('#queue').innerHTML=STATE.queue.length?STATE.queue.map(q=>`<div class="qitem"><div class="hd"><b>${q.id} · ${esc(q.S.agent)}</b><span class="verdict v-${q.v}" style="font-size:12px;padding:3px 8px">${VNAME[q.v]} ${q.score}</span></div>
+   <div class="small muted" style="margin-bottom:4px">${L('Phụ huynh','Parent')}: “${LE(q.S.msg[0],q.S.msg[1])}”</div>
+   ${AUTH.can('clin.review')?`<textarea style="width:100%" rows="5" id="ed-${q.id}">${esc(tr(q.draft.vi,q.draft.en))}</textarea>
+   <div class="row" style="margin-top:6px"><button class="btn g sm" ${P('clin.review')} data-a="ok" data-id="${q.id}">${L('Duyệt & gửi','Approve & send')}</button><button class="btn sm" ${P('clin.review')} data-a="fix" data-id="${q.id}">${L('Lưu bản sửa & gửi','Save edit & send')}</button><button class="btn r sm" ${P('clin.review')} data-a="no" data-id="${q.id}">${L('Từ chối, gọi lại','Reject, call back')}</button>${q.key==='followup'?`<button class="btn sm" ${P('clin.review')} data-a="suggest" data-id="${q.id}">${L('Gợi ý bản sửa','Suggest an edit')}</button>`:''}</div>`
+   :`<div class="draft">${LE(q.draft.vi,q.draft.en)}</div><div class="small muted" style="margin-top:6px">🔒 ${L('Chỉ xem. Duyệt/sửa nháp là quyền của bác sĩ hoặc chủ phòng khám.','View only. Reviewing drafts is reserved for doctors and the clinic owner.')}</div>`}</div>`).join(''):`<div class="muted small">${L('Hàng đợi trống. Chạy kịch bản “Hỏi liều” hoặc “Theo dõi sau khám” ở màn Phụ huynh.','Queue empty. Run “Fever dose question” or “Post-visit follow-up” on the Parent screen.')}</div>`;
+  $$('#queue [data-a]').forEach(b=>b.onclick=()=>actQueue(b.dataset.id,b.dataset.a));
+}
+const SUGGEST={vi:'Ho về đêm ở ngày 2–3 của viêm tiểu phế quản thường gặp và có thể kéo dài 1–2 tuần. Chị chưa cần khí dung thêm nếu bé thở êm, bú/ăn được. Chị tiếp tục hút mũi, cho bé bú hoặc uống đủ nước, kê cao đầu khi ngủ.\nChị đưa bé khám lại ngay nếu bé thở nhanh, rút lõm ngực, bú kém dưới một nửa hoặc sốt cao. Lịch tái khám của bé là sáng thứ 6.\n— BS. Lan, KinderHealth',en:'Night cough on day 2–3 of bronchiolitis is common and can last 1–2 weeks. No extra nebulisation is needed if he breathes comfortably and feeds well. Keep suctioning his nose, keep him hydrated and raise his head when sleeping.\nBring him back at once if he breathes fast, shows chest in-drawing, feeds less than half or has a high fever. His follow-up is Friday morning.\n— Dr Lan, KinderHealth'};
+async function actQueue(id,a){
+  if(!AUTH.can('clin.review'))return deny('clin.review');
+  const q=STATE.queue.find(x=>x.id===id);if(!q||q.busy)return;const ed=$('#ed-'+id);if(!ed)return;
+  if(a==='suggest'){ed.value=tr(SUGGEST.vi,SUGGEST.en);return}
+  q.busy=true;$$(`#queue [data-id="${id}"]`).forEach(b=>b.disabled=true);   // no double send on double tap
+  const final=ed.value;const orig=tr(q.draft.vi,q.draft.en);const edited=final.trim()!==orig.trim();
+  if(a==='no'){await logEvent('DOCTOR_REJECT',who(),'Từ chối nháp '+id+'; gọi điện trực tiếp','Rejected draft '+id+'; direct phone call');}
+  else{addMsg('a',esc(final),L('Bác sĩ đã duyệt','Doctor approved')+(edited?L(' (đã chỉnh sửa)',' (edited)'):''));STATE.sent.push(final);
+    await logEvent('DOCTOR_APPROVE',who(),`${id} ${edited?'sửa rồi gửi':'duyệt nguyên văn'}`,`${id} ${edited?'edited and sent':'approved verbatim'}`);
+    STATE.pairs.push({id,agent:q.S.agent,edited,score:q.score,v:q.v});renderPairs();}
+  STATE.queue=STATE.queue.filter(x=>x.id!==id);renderQueue();
+  a==='no'?toast('Đã chuyển sang gọi điện trực tiếp','Switched to a direct phone call'):toast('Đã gửi phụ huynh và lưu cặp dữ liệu huấn luyện','Sent to parent; training pair saved');
+}
+function renderPairs(){
+  $('#pairs').innerHTML=STATE.pairs.length?`<div class="tw"><table><tr><th>ID</th><th>Agent</th><th>EvalAI</th><th>${L('Loại cặp','Pair type')}</th><th>${L('Dùng cho','Used for')}</th></tr>`+STATE.pairs.map(p=>`<tr><td>${p.id}</td><td>${esc(p.agent)}</td><td>${VNAME[p.v]} ${p.score}</td><td>${p.edited?`<span class="badge b-pink">${L('nháp → bản sửa bác sĩ','draft → doctor edit')}</span>`:`<span class="badge b-ok">${L('nháp được chấp nhận','draft accepted')}</span>`}</td><td>${p.edited?'SFT + DPO':L('SFT; nhãn đúng cho EvalAI','SFT; positive label for EvalAI')}</td></tr>`).join('')+`</table></div><div class="small muted" style="margin-top:6px">${L('Cặp dữ liệu được khử định danh, ghi vào Gold doctor-qa-pairs, băm và neo nguồn gốc.','Pairs are de-identified, written to Gold doctor-qa-pairs, hashed and provenance-anchored.')}</div>`:L('Chưa có cặp dữ liệu.','No pairs yet.');
+}
+
+/* ===================================================== doctor workspace */
+const DRUGS={paracetamol:{n:'Paracetamol',min:10,max:15,day:60,minAge:0},ibuprofen:{n:'Ibuprofen',min:5,max:10,day:40,minAge:6},amoxicillin:{n:'Amoxicillin',min:null,max:null,day:90,minAge:0,allergy:true},codeine:{n:'Codeine',min:null,max:null,day:null,minAge:144,contra:true}};
+const SCRIBE={vi:'BS: Bé ho mấy ngày rồi chị?\nMẹ: Dạ 2 ngày, tối ho nhiều, có khò khè. Sốt 38 độ hôm qua, uống hạ sốt thì giảm.\nBS: Bé ăn uống được không? Có thở mệt, rút lõm ngực không?\nMẹ: Ăn ít hơn chút, không thấy thở mệt.\nBS: Nghe phổi có ran rít hai bên, không ran nổ. SpO2 97%.',en:'Dr: How many days has he been coughing?\nMum: Two days, worse at night, with wheeze. 38°C fever yesterday, came down with a fever reducer.\nDr: Is he eating and drinking? Any laboured breathing or chest in-drawing?\nMum: Eating a little less, no laboured breathing.\nDr: Bilateral wheeze, no crackles. SpO2 97%.'};
+const SCRIBE_OUT={vi:'Lý do khám: Ho, khò khè 2 ngày; sốt 38°C (ngày 1), đáp ứng hạ sốt.\nBệnh sử: Ho tăng về đêm; ăn giảm nhẹ; không thở mệt theo lời mẹ.\nTiền sử: VTPQ lúc 9 tháng; chàm thể tạng; gia đình có cơ địa dị ứng.\nKhám: Ran rít 2 phế trường, không ran nổ. SpO2 97% (IoMT).\nCần bác sĩ bổ sung: nhịp thở/phút, dấu rút lõm, nhiệt độ hiện tại, chẩn đoán, chỉ định.\n⚠ Dị ứng amoxicillin, cảnh báo nếu kê nhóm penicillin.',en:'Reason: Cough, wheeze 2 days; 38°C fever (day 1), responded to antipyretic.\nHPI: Night-time cough; slightly reduced intake; no laboured breathing per mother.\nPMH: Bronchiolitis at 9 months; atopic eczema; family atopy.\nExam: Bilateral wheeze, no crackles. SpO2 97% (IoMT).\nDoctor to complete: respiratory rate, in-drawing, current temperature, diagnosis, plan.\n⚠ Amoxicillin allergy: alert if a penicillin is prescribed.'};
+let scribeDone=false;
+function initDoctor(){
+  $('#d-drug').innerHTML=Object.entries(DRUGS).map(([k,d])=>`<option value="${k}">${d.n}</option>`).join('');
+  $('#d-check').onclick=()=>{if(!AUTH.can('clin.dose'))return deny('clin.dose');checkDose()};checkDose();
+  $('#scribe-run').onclick=async()=>{if(!AUTH.can('clin.scribe'))return deny('clin.scribe');
+    if(STATE.b2off){$('#scribe-out').textContent=tr('Không chạy: phụ huynh đã thu hồi đồng ý ghi âm (Consent Ledger). Policy Engine chặn B2.','Not run: the parent revoked recording consent (Consent Ledger). Policy Engine blocks B2.');$('#scribe-tag').innerHTML=`<span class="badge b-bad">${L('B2 bị tắt theo đồng ý','B2 disabled by consent')}</span>`;await logEvent('POLICY_DENY','Policy Engine','Chặn B2 do thu hồi đồng ý','B2 denied: consent revoked');return}
+    $('#scribe-out').textContent=tr('Đang tạo nháp…','Drafting…');await sleep(650);scribeDone=true;rerenderText();
+    $('#scribe-tag').innerHTML=`<span class="badge b-info">${L('EvalAI C6 nhất quán: 94 · 2 trường thiếu được liệt kê','EvalAI C6 consistency: 94 · 2 missing fields listed')}</span>`;
+    await logEvent('SCRIBE_DRAFT','B2 Ambient Scribe','Nháp bệnh án F-0217-C1, chờ bác sĩ ký','Draft note F-0217-C1 awaiting signature');};
+}
+function renderGrowth(){const svg=$('#growth');if(!svg)return;const X=a=>40+a*(275/36),Y=w=>196-(w-2)*(176/16);let g='';
+  for(let w=2;w<=18;w+=2)g+=`<line x1="40" x2="315" y1="${Y(w)}" y2="${Y(w)}" style="stroke:var(--line)"/><text x="34" y="${Y(w)+4}" font-size="9" text-anchor="end" style="fill:var(--grey)">${w}</text>`;
+  for(let a=0;a<=36;a+=6)g+=`<text x="${X(a)}" y="212" font-size="9" text-anchor="middle" style="fill:var(--grey)">${a}</text>`;
+  g+=`<text x="178" y="228" font-size="9" text-anchor="middle" style="fill:var(--grey)">${tr('tháng tuổi','age (months)')}</text><text x="10" y="110" font-size="9" style="fill:var(--grey)" transform="rotate(-90 10 110)">kg</text>`;
+  const curve=(base,k)=>{let p='';for(let a=0;a<=36;a++){const w=base+k*Math.log(1+a*.55)*2.9;p+=(a?'L':'M')+X(a)+','+Y(w)}return p};
+  [[2.5,1.10,'-2SD','#E57373'],[3.3,1.22,tr('Trung vị','Median'),'#43A047'],[4.3,1.38,'+2SD','#E57373']].forEach(l=>{g+=`<path d="${curve(l[0],l[1])}" fill="none" stroke="${l[3]}" stroke-width="1.5" stroke-dasharray="${l[0]===3.3?'0':'4 3'}"/><text x="318" y="${Y(l[0]+l[1]*Math.log(1+36*.55)*2.9)+3}" font-size="9" fill="${l[3]}">${l[2]}</text>`});
+  const pts=[[0,3.2],[2,5.4],[4,6.9],[6,7.8],[9,8.6],[12,9.4],[15,10],[18,10.7],[21,11.3],[24,11.9],[27,12.4]];
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0])+','+Y(p[1])).join('')}" fill="none" stroke="#D6006F" stroke-width="2.2"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="#D6006F"/>`).join('');svg.innerHTML=g;}
+function checkDose(){
+  const k=$('#d-drug').value,D=DRUGS[k],wt=+$('#d-wt').value,dose=+$('#d-dose').value,f=+$('#d-freq').value,age=+$('#d-age').value;
+  const per=dose/wt,day=dose*f/wt;const out=[];let sev='ok';
+  if(D.contra&&age<D.minAge){out.push(['bad',L(`Chống chỉ định theo tuổi (minh họa): ${D.n} không dùng cho trẻ dưới ${D.minAge/12} tuổi`,`Age contraindication (illustrative): ${D.n} not for children under ${D.minAge/12}`)]);sev='bad'}
+  if(D.minAge&&!D.contra&&age<D.minAge){out.push(['bad',L(`Giới hạn tuổi (minh họa): không khuyến cáo dưới ${D.minAge} tháng`,`Age limit (illustrative): not recommended under ${D.minAge} months`)]);sev='bad'}
+  if(D.allergy){out.push(['bad',L('Bệnh nhân có ghi nhận DỊ ỨNG AMOXICILLIN (2025)','Patient has a recorded AMOXICILLIN ALLERGY (2025)')]);sev='bad'}
+  if(D.min!=null){if(per>D.max){out.push(['bad',L(`Liều mỗi lần ${per.toFixed(1)} mg/kg > ngưỡng ${D.max} mg/kg`,`Per-dose ${per.toFixed(1)} mg/kg > ${D.max} mg/kg limit`)]);sev='bad'}else if(per<D.min){out.push(['warn',L(`Liều mỗi lần ${per.toFixed(1)} mg/kg < ${D.min} mg/kg`,`Per-dose ${per.toFixed(1)} mg/kg < ${D.min} mg/kg`)]);if(sev==='ok')sev='warn'}else out.push(['ok',L(`Liều mỗi lần ${per.toFixed(1)} mg/kg trong khoảng ${D.min}–${D.max}`,`Per-dose ${per.toFixed(1)} mg/kg within ${D.min}–${D.max}`)])}
+  if(D.day!=null){if(day>D.day){out.push(['bad',L(`Tổng ngày ${day.toFixed(0)} mg/kg > tối đa ${D.day}`,`Daily ${day.toFixed(0)} mg/kg > max ${D.day}`)]);sev='bad'}else out.push(['ok',L(`Tổng ngày ${day.toFixed(0)} mg/kg ≤ ${D.day}`,`Daily ${day.toFixed(0)} mg/kg ≤ ${D.day}`)])}
+  const col={ok:'b-ok',warn:'b-warn',bad:'b-bad'};
+  $('#d-out').innerHTML=`<div class="verdict ${sev==='bad'?'v-REJECT':sev==='warn'?'v-CONDITIONAL':'v-VERIFIED'}" style="margin-bottom:6px">${sev==='bad'?L('CỜ ĐỎ – bác sĩ xem lại','RED FLAG – doctor review'):sev==='warn'?L('CỜ VÀNG','AMBER FLAG'):L('Không phát hiện vấn đề','No issue found')}</div>`+out.map(o=>`<div class="small" style="margin:3px 0"><span class="badge ${col[o[0]]}">${o[0]==='ok'?'✓':o[0]==='warn'?'!':'✗'}</span> ${o[1]}</div>`).join('');
+}
+
+/* ===================================================== IoMT */
+const IO={temps:[],running:true,fault:0,msgs:0,alerted:false};
+for(let i=0;i<60;i++)IO.temps.push(4.6+Math.sin(i/7)*.5+(Math.random()-.5)*.3);
+function ioTick(){
+  if(!IO.running)return;let t=IO.temps[IO.temps.length-1];
+  if(IO.fault>0){t+=.45+Math.random()*.2;IO.fault--}else t+=(4.8-t)*.25+(Math.random()-.5)*.3;
+  IO.temps.push(t);if(IO.temps.length>60)IO.temps.shift();IO.msgs+=3;
+  $('#io-t1').textContent=t.toFixed(1)+'°C';const out=t<2||t>8;
+  $('#io-t1s').innerHTML=out?`<span class="down">${L('NGOÀI NGƯỠNG 2–8°C','OUT OF RANGE 2–8°C')}</span>`:`<span class="up">${L('Trong ngưỡng','In range')}</span>`;
+  $('#io-co2').textContent=Math.round(720+Math.random()*260);$('#io-pm').textContent=(14+Math.random()*9).toFixed(0);$('#io-msgs').textContent=IO.msgs;drawIo();
+  const vt=(37.4+Math.random()*.3).toFixed(1),hr=Math.round(108+Math.random()*10);
+  $('#dw-vitals').innerHTML=L(`Nhiệt độ ${vt}°C · SpO2 97% · Mạch ${hr}/ph · Cân nặng 12,4 kg`,`Temp ${vt}°C · SpO2 97% · HR ${hr}/min · Weight 12.4 kg`);
+  $('#io-fhir').textContent=JSON.stringify({resourceType:'Observation',status:'final',category:[{coding:[{system:'http://terminology.hl7.org/CodeSystem/observation-category',code:'vital-signs'}]}],code:{coding:[{system:'http://loinc.org',code:'8310-5',display:'Body temperature'}]},subject:{reference:'Patient/F-0217-C1'},device:{reference:'Device/thermo-IR-TH01'},effectiveDateTime:new Date().toISOString(),valueQuantity:{value:+vt,unit:'Cel',system:'http://unitsofmeasure.org',code:'Cel'},meta:{source:'kinderagent-iomt-gw-tanhung'}},null,2);
+  if(out&&!IO.alerted){IO.alerted=true;STATE.coldAlerts++;$('#io-alert').innerHTML=`<div class="disclaimer" style="background:var(--redbg);color:var(--red);margin:10px 0 0">${L('<b>C4 Kho dược & Vaccine (L3 – cảnh báo):</b> Tủ #1 vượt 8°C. Đã cảnh báo Zalo cho điều dưỡng trưởng và dược sĩ, khóa xuất vaccine từ tủ #1 trên VClinic, mở phiếu sự cố. Thời điểm vượt ngưỡng được ghi nhật ký làm bằng chứng tuân thủ.','<b>C4 Pharmacy & Vaccines (L3 – alert):</b> Fridge #1 exceeded 8°C. Head nurse and pharmacist alerted on Zalo, vaccine dispensing from fridge #1 locked in VClinic, incident ticket opened. Excursion time logged as compliance evidence.')}</div>`;
+    logEvent('COLDCHAIN_ALERT','C4 Pharmacy & Vaccines','Tủ #1 > 8°C; khóa xuất vaccine; phiếu sự cố','Fridge #1 > 8°C; dispensing locked; incident ticket');toast('Cảnh báo chuỗi lạnh: tủ vaccine #1 vượt 8°C','Cold-chain alert: vaccine fridge #1 above 8°C');}
+  if(!out&&IO.alerted&&IO.fault===0&&t<7.5){IO.alerted=false;$('#io-alert').innerHTML=`<div class="small muted" style="margin-top:8px">${L('Nhiệt độ đã về ngưỡng. Phiếu sự cố chờ dược sĩ đánh giá lô vaccine.','Back in range. Incident ticket awaits the pharmacist’s batch assessment.')}</div>`}
+}
+function drawIo(){const s=$('#io-chart');if(!s)return;const X=i=>40+i*(470/59),Y=v=>190-v*(170/14);let g='';
+  for(let v=0;v<=14;v+=2)g+=`<line x1="40" x2="510" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="34" y="${Y(v)+4}" font-size="9" text-anchor="end" style="fill:var(--grey)">${v}°</text>`;
+  g+=`<rect x="40" y="${Y(8)}" width="470" height="${Y(2)-Y(8)}" style="fill:var(--greenbg)"/><text x="506" y="${Y(8)-3}" font-size="9" text-anchor="end" style="fill:var(--green)">${tr('vùng an toàn 2–8°C','safe zone 2–8°C')}</text>`;
+  g+=`<path d="${IO.temps.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join('')}" fill="none" style="stroke:var(--blue)" stroke-width="2"/>`;
+  IO.temps.forEach((v,i)=>{if(v>8||v<2)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" style="fill:var(--red)"/>`});s.innerHTML=g;}
+$('#io-toggle').onclick=()=>{if(!AUTH.can('iot.control'))return deny('iot.control');IO.running=!IO.running;$('#io-toggle').innerHTML=IO.running?L('Tạm dừng luồng','Pause stream'):L('Tiếp tục luồng','Resume stream')};
+$('#io-fault').onclick=()=>{if(!AUTH.can('iot.control'))return deny('iot.control');IO.fault=10;IO.running=true;logEvent('IOT_SIMULATION',who(),'Giả lập sự cố tủ vaccine #1','Simulated vaccine fridge #1 fault');toast('Giả lập: cửa tủ vaccine #1 bị mở…','Simulating: fridge #1 door left open…')};
+
+/* ===================================================== data */
+const MASTER=[[['MPI – Patient/Family ID','MPI – Patient/Family ID'],['2 cơ sở · hợp nhất trùng','2 sites · duplicate merge'],'FHIR Patient, RelatedPerson',96],[['Chẩn đoán','Diagnoses'],['ICD-10 BYT + 20 nhóm bệnh nhi','MoH ICD-10 + 20 pediatric groups'],'ICD-10; SNOMED (later)',91],[['Thuốc nhi','Pediatric drugs'],['mg/kg, liều tối đa, giới hạn tuổi','mg/kg, max dose, age limits'],'ATC; National Formulary',78],[['Xét nghiệm','Lab tests'],['mã nội bộ → LOINC, khoảng tham chiếu theo tuổi','local codes → LOINC, age-specific ranges'],'LOINC, UCUM',84],[['Tiêm chủng','Immunisation'],['TCMR + dịch vụ, khoảng cách tối thiểu','EPI + private, minimum intervals'],'FHIR Immunization',93],[['Tăng trưởng','Growth'],['bảng z-score WHO','WHO z-score tables'],'WHO Growth Standards',100],[['Dị ứng','Allergy'],['thuốc, thức ăn, môi trường','drug, food, environment'],'FHIR AllergyIntolerance',72],[['Kịch bản sau khám','Post-visit scripts'],['10/20 bệnh đã duyệt','10/20 conditions approved'],'SOP KinderHealth',50]];
+function renderMaster(){$('#master').innerHTML=`<tr><th>${L('Danh mục','Catalogue')}</th><th>${L('Phạm vi','Scope')}</th><th>${L('Chuẩn','Standard')}</th><th>${L('Chất lượng','Quality')}</th></tr>`+MASTER.map(m=>`<tr><td><b>${L(m[0][0],m[0][1])}</b></td><td>${L(m[1][0],m[1][1])}</td><td class="small">${m[2]}</td><td style="min-width:100px"><div class="bar"><i style="width:${m[3]}%;background:${m[3]>=90?'var(--green)':m[3]>=75?'var(--blue)':'var(--amber)'}"></i></div><span class="small">${m[3]}%</span></td></tr>`).join('');
+ const avg=Math.round(MASTER.reduce((a,m)=>a+m[3],0)/MASTER.length);$('#dq').textContent=avg+'/100';$('#dq-d').innerHTML=L('Ưu tiên: kịch bản sau khám (50%), dị ứng (72%), thuốc nhi (78%)','Priorities: post-visit scripts (50%), allergy (72%), pediatric drugs (78%)');}
+$('#lake-run').onclick=async()=>{if(!AUTH.can('data.pipeline'))return deny('data.pipeline');const b=12840+Math.floor(Math.random()*900);const f=n=>n.toLocaleString(LANG==='en'?'en-US':'vi-VN');for(let k=0;k<=20;k++){$('#lk-b').textContent=f(Math.round(b*k/20));$('#lk-s').textContent=f(Math.round(b*.81*k/20));$('#lk-g').textContent=f(Math.round(b*.12*k/20));await sleep(35)}
+  await logEvent('PIPELINE_RUN','Dagster · '+who(),`Bronze ${b} · Silver ${Math.round(b*.81)} · Gold ${Math.round(b*.12)} · DQ 97%`,`Bronze ${b} · Silver ${Math.round(b*.81)} · Gold ${Math.round(b*.12)} · DQ 97%`);toast('Pipeline xong: 19% bản ghi bị loại ở Silver do lỗi chất lượng','Pipeline done: 19% of records rejected at Silver for quality');};
+let piiDone=null;
+$('#pii-run').onclick=()=>{if(!AUTH.can('data.deid'))return deny('data.deid');let t=$('#pii-in').value;
+  t=t.replace(/(bé|mẹ bé|bố bé|anh|chị)\s+([A-ZĐ][a-zà-ỹđ]+(\s+[A-ZĐ][a-zà-ỹđ]+){1,3})/g,(m,a)=>a+' [TÊN_TRẺ#7f3a]');
+  t=t.replace(/CCCD\s*\d{9,12}/g,'CCCD [ĐỊNH_DANH]').replace(/(SĐT|số điện thoại)\s*0\d{2,3}[\s.]?\d{3}[\s.]?\d{3,4}/g,'SĐT [SĐT]').replace(/\d{1,2}\/\d{1,2}\/\d{4}/g,'[NGÀY_SINH]').replace(/nhà ở [^.,]+(,\s*[^.]+)?/g,'nhà ở [ĐỊA_CHỈ – giữ cấp phường]');
+  piiDone=t;STATE.deid++;rerenderText();logEvent('DEIDENTIFY','AI Gateway','Khử định danh 1 yêu cầu trước khi gửi mô hình lớn','De-identified 1 request before a frontier-model call');};
+
+/* ===================================================== CRM */
+function renderFamily(){const el=$('#fam');if(!el)return;const dk=document.documentElement.dataset.theme==='dark';const tx=dk?'#E7ECF5':'#16213E',sub=dk?'#9BA7C2':'#5A6582',ln=dk?'#3A4868':'#9AA6BF';
+ const box=(x,y,w,h,fill,stroke,t1,t2,t3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}"/><text x="${x+w/2}" y="${y+20}" font-size="12" font-weight="700" text-anchor="middle" fill="${tx}">${t1}</text><text x="${x+w/2}" y="${y+36}" font-size="10" text-anchor="middle" fill="${sub}">${t2}</text><text x="${x+w/2}" y="${y+50}" font-size="10" text-anchor="middle" fill="${sub}">${t3}</text>`;
+ el.innerHTML=`<svg class="svgbox" viewBox="0 0 520 280" role="img" aria-label="Family graph"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="${ln}"/></marker></defs>
+ <rect x="185" y="10" width="150" height="48" rx="10" fill="${dk?'#D6006F':'#16213E'}"/><text x="260" y="31" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${tr('Hộ gia đình F-0217','Household F-0217')}</text><text x="260" y="47" fill="#E7ECF5" font-size="10" text-anchor="middle">${tr('Thành viên Care 360','Care 360 member')}</text>
+ ${box(40,96,170,62,dk?'#3A1028':'#FDECF4','#D6006F',tr('Mẹ (giám hộ chính)','Mother (primary guardian)'),'Zalo ✓ · ZNS ✓ · Hotline','Consent 4/5')}
+ ${box(310,96,170,62,dk?'#18223A':'#F4F6FA',ln,tr('Bố','Father'),tr('Messenger · thanh toán','Messenger · payments'),tr('Nhận hóa đơn điện tử','Receives e-invoices'))}
+ ${box(55,200,190,62,dk?'#12301A':'#E7F4E8','#2E7D32',tr('Bé Bin (C1) · 2 tuổi 3 tháng','Bin (C1) · 2y 3m'),tr('VTPQ · chương trình HH-DƯ','Bronchiolitis · resp-allergy program'),tr('Tái khám thứ 6','Follow-up Friday'))}
+ ${box(285,200,190,62,dk?'#132645':'#E7EFFC','#1C5FB8',tr('Bé Na (C2) · 3 tuổi','Na (C2) · 3y'),tr('Đến hạn mũi tiêm','Vaccine dose due'),tr('Tăng trưởng bình thường','Normal growth'))}
+ <line x1="230" y1="58" x2="140" y2="96" stroke="${ln}" marker-end="url(#ar)"/><line x1="290" y1="58" x2="380" y2="96" stroke="${ln}" marker-end="url(#ar)"/><line x1="125" y1="158" x2="145" y2="200" stroke="${ln}" marker-end="url(#ar)"/><line x1="165" y1="158" x2="360" y2="200" stroke="${ln}" marker-end="url(#ar)"/><line x1="395" y1="158" x2="385" y2="200" stroke="${ln}" marker-end="url(#ar)"/></svg>`;}
+function renderCRM(){
+ const st=[['Tiềm năng','Lead'],['Lần khám đầu','First visit'],['Hoạt động','Active'],['Thành viên','Member'],['Ít hoạt động','Lapsing'],['Khôi phục','Win-back']];
+ $('#journey').innerHTML=st.map((x,i)=>`<span class="nd" style="${i===3?'background:var(--pink);color:#fff;border-color:var(--pink)':''}">${L(x[0],x[1])}</span>${i<st.length-1?'<span class="muted">→</span>':''}`).join('');
+ $('#nba').innerHTML=`<tr><th>${L('Hành động tiếp theo','Next best action')}</th><th>Agent</th><th>${L('Kênh','Channel')}</th><th>${L('Đồng ý','Consent')}</th></tr>`+[[['Nhắc tái khám bé Bin thứ 6','Remind Bin’s Friday follow-up'],'A4','Zalo','✓'],[['Nhắc mũi tiêm bé Na, đề xuất 2 khung giờ','Remind Na’s vaccine, offer 2 slots'],'A5','ZNS','✓'],[['Nhật ký peak flow tuần (chương trình HH-DƯ)','Weekly peak-flow diary (resp-allergy)'],'B6','App','✓'],[['Ưu đãi gói marketing','Marketing offer'],'A2','—',L('✗ không gửi','✗ not sent')]].map(r=>`<tr><td>${L(r[0][0],r[0][1])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+ $('#crm-log').innerHTML=`<tr><th>${L('Thời điểm','Time')}</th><th>${L('Chiều','Direction')}</th><th>${L('Nội dung','Content')}</th><th>${L('Agent / người','Agent / person')}</th><th>EvalAI</th></tr>`+[['Mon 08:02','out',['Xác nhận lịch khám bé Bin','Bin’s appointment confirmation'],'A1','—'],['Mon 21:40','in',['Hỏi ho về đêm sau khám','Night cough after visit'],'A4 → Dr Lan','CONDITIONAL → rewrite'],['Tue 09:15','out',['Tài liệu chăm sóc VTPQ tại nhà','Bronchiolitis home-care leaflet'],'B5','VERIFIED 89'],['Wed 19:05','in',['Gửi ảnh phát ban bé Na','Photo of Na’s rash'],'A3 → Dr on call',L('Không cờ đỏ; hẹn khám','No red flag; booked')],['Thu 10:00','out',['Nhắc mũi tiêm bé Na','Na’s vaccine reminder'],'A5','VERIFIED 92'],['Fri 07:30','out',['Nhắc tái khám bé Bin','Bin’s follow-up reminder'],'A4','VERIFIED 95']].map(r=>`<tr><td class="small">${r[0]}</td><td><span class="badge ${r[1]==='out'?'b-info':'b-pink'}">${r[1]==='out'?L('PK → PH','Clinic → Parent'):L('PH → PK','Parent → Clinic')}</span></td><td>${L(r[2][0],r[2][1])}</td><td>${r[3]}</td><td class="small">${r[4]}</td></tr>`).join('');
+ renderFamily();}
+
+/* ===================================================== COMPLIANCE */
+// status: pass | part | gap | na ; auto: function returning {s, ev:{vi,en}}
+const FW=[
+ {id:'ai',t:['Luật Trí tuệ nhân tạo 134/2025/QH15 · NĐ 142/2026 · QĐ 33/2026','AI Law 134/2025/QH15 · Decree 142/2026 · Decision 33/2026'],eff:['Hiệu lực 01/03/2026; hệ thống y tế đã vận hành tuân thủ trước 01/09/2027 (theo tài liệu EvalAI)','Effective 01/03/2026; operating health systems comply by 01/09/2027 (per EvalAI paper)'],items:[
+  {k:'ai1',t:['Tự phân loại rủi ro từng hệ thống AI trước khi sử dụng','Self-classify each AI system’s risk before use'],s:'part',auto:()=>({s:CP.classified>=1?(CP.classified>=6?'pass':'part'):'gap',ev:{vi:`${CP.classified}/6 agent pilot đã phân loại trong demo`,en:`${CP.classified}/6 pilot agents classified in this demo`}})},
+  {k:'ai2',t:['Phân loại lại khi đổi mục đích sử dụng','Re-classify when the intended purpose changes'],s:'part',ev:['Quy trình thay đổi qua Ban AI lâm sàng; chưa có biểu mẫu','Change control via Clinical AI Board; template pending']},
+  {k:'ai3',t:['Giám sát của con người (human oversight) với đầu ra có yếu tố lâm sàng','Human oversight of clinically relevant outputs'],auto:()=>({s:'pass',ev:{vi:`Trust Gate định tuyến RELIABLE trở xuống vào hàng đợi bác sĩ; ${STATE.pairs.length} lượt bác sĩ duyệt, ${STATE.queue.length} đang chờ`,en:`Trust Gate routes RELIABLE and below to the doctor queue; ${STATE.pairs.length} doctor reviews, ${STATE.queue.length} pending`}})},
+  {k:'ai4',t:['Lưu nhật ký hoạt động, hồ sơ kỹ thuật','Activity logs and technical documentation'],auto:async()=>{const r=await verifyChain(true);return {s:r.ok?'pass':'gap',ev:r.ok?{vi:`Chuỗi băm toàn vẹn, ${r.n} khối`,en:`Hash chain intact, ${r.n} blocks`}:{vi:`Chuỗi bị sửa tại khối #${r.at}`,en:`Chain tampered at block #${r.at}`}}}},
+  {k:'ai5',t:['Minh bạch: thông báo người dùng đang tương tác với AI, dán nhãn nội dung AI','Transparency: users told they are talking to AI; AI content labelled'],auto:()=>({s:'pass',ev:{vi:'Mọi tin nhắn agent gắn nhãn “Trợ lý AI”; nút gặp người thật luôn hiển thị',en:'Every agent message tagged “AI assistant”; human handoff always available'}})},
+  {k:'ai6',t:['Đánh giá sự phù hợp nếu thuộc nhóm rủi ro cao','Conformity assessment if high-risk'],s:'na',ev:['Agent pilot không thuộc danh mục rủi ro cao y tế hiện hành theo QĐ 33/2026 (AI phẫu thuật); phải đánh giá lại nếu đưa AI vào hỗ trợ chẩn đoán','Pilot agents are not in the current health high-risk list under Decision 33/2026 (surgical AI); reassess if AI supports diagnosis']},
+  {k:'ai7',t:['Cơ chế báo cáo, xử lý sự cố AI nghiêm trọng','Serious AI incident reporting and handling'],s:'part',ev:['Có cảnh báo và nhật ký; quy trình báo cáo cơ quan quản lý cần soạn','Alerts and logs exist; regulator reporting procedure to be drafted']}]},
+ {id:'pd',t:['Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 · NĐ 356/2025/NĐ-CP','Personal Data Protection Law 91/2025 · Decree 356/2025'],eff:['Hiệu lực 01/01/2026; thay NĐ 13/2023','Effective 01/01/2026; replaces Decree 13/2023'],items:[
+  {k:'pd1',t:['Đồng ý của cha mẹ / người giám hộ cho dữ liệu trẻ em, theo từng mục đích','Parent/guardian consent for children’s data, per purpose'],auto:()=>({s:'pass',ev:{vi:`Consent Ledger: ${CONSENT.filter(c=>c.s==='ok').length}/5 mục hiệu lực, có phiên bản và mã băm`,en:`Consent Ledger: ${CONSENT.filter(c=>c.s==='ok').length}/5 purposes active, versioned and hashed`}})},
+  {k:'pd2',t:['Tôn trọng rút lại đồng ý ngay lập tức','Withdrawal of consent honoured immediately'],auto:()=>({s:STATE.b2off?'pass':'part',ev:STATE.b2off?{vi:'Đã kiểm chứng: thu hồi ghi âm → Policy Engine tắt B2',en:'Verified: recording revoked → Policy Engine disabled B2'}:{vi:'Chưa kiểm thử trong phiên này (bấm “thu hồi” ở màn Nhật ký)',en:'Not tested this session (click “revoke” on the Audit screen)'}})},
+  {k:'pd3',t:['Đánh giá tác động xử lý dữ liệu cá nhân (DPIA)','Personal data processing impact assessment (DPIA)'],s:'part',ev:['DPIA sơ bộ trong P0 (tuần 2–4); cần bản chính thức','Preliminary DPIA in P0 (weeks 2–4); formal version required']},
+  {k:'pd4',t:['Không chuyển dữ liệu định danh ra nước ngoài khi chưa đánh giá tác động','No identifiable data transferred abroad without a transfer impact assessment'],auto:()=>({s:'pass',ev:{vi:`Model Router: cấp 3–4 chỉ chạy mô hình nội bộ; AI Gateway đã khử định danh ${STATE.deid} yêu cầu`,en:`Model Router: level 3–4 stays on local models; AI Gateway de-identified ${STATE.deid} requests`}})},
+  {k:'pd5',t:['Tối thiểu hóa dữ liệu trong tin nhắn gửi đi','Data minimisation in outbound messages'],auto:()=>{const hit=STATE.sent.filter(m=>PII_RE.test(m)).length;return {s:hit?'gap':'pass',ev:{vi:`Quét ${STATE.sent.length} tin đã gửi: ${hit} tin chứa SĐT/số định danh`,en:`Scanned ${STATE.sent.length} sent messages: ${hit} contain phone/ID numbers`}}}},
+  {k:'pd6',t:['Quyền chủ thể dữ liệu: truy cập, chỉnh sửa, xóa','Data-subject rights: access, rectify, erase'],s:'part',ev:['Cổng phụ huynh VClinic có xem hồ sơ; quy trình xóa/chỉnh cần chuẩn hóa','VClinic parent portal allows access; erase/rectify process to standardise']},
+  {k:'pd7',t:['Thông báo vi phạm dữ liệu trong thời hạn luật định','Breach notification within the statutory deadline'],s:'gap',ev:['Chưa có quy trình và mẫu thông báo; cần đối chiếu thời hạn trong NĐ 356/2025','No procedure or template yet; confirm deadline in Decree 356/2025']}]},
+ {id:'md',t:['Pháp luật khám chữa bệnh · Hồ sơ bệnh án điện tử (TT 13/2025/TT-BYT)','Medical practice law · Electronic medical records (Circular 13/2025)'],eff:['TT 13/2025 hiệu lực 21/07/2025; cơ sở không phải bệnh viện hoàn thành trước 31/12/2026','Circular 13/2025 effective 21/07/2025; non-hospital facilities by 31/12/2026'],items:[
+  {k:'md1',t:['Bác sĩ chịu trách nhiệm cuối cùng; AI không chẩn đoán, không kê đơn','Doctor holds final responsibility; AI neither diagnoses nor prescribes'],auto:()=>({s:'pass',ev:{vi:'Policy Engine không có mức L4; B3 chỉ gắn cờ, không sửa đơn',en:'No L4 in the Policy Engine; B3 flags only, never edits prescriptions'}})},
+  {k:'md2',t:['Nháp bệnh án AI phải được bác sĩ ký','AI-drafted notes must be signed by the doctor'],auto:()=>({s:'pass',ev:{vi:'B2 xuất nháp gắn trạng thái “cần bác sĩ ký”',en:'B2 drafts carry a “needs doctor signature” status'}})},
+  {k:'md3',t:['HSBA điện tử: chữ ký số, lưu trữ, truy xuất theo TT 13/2025','EMR: digital signature, retention, retrieval per Circular 13/2025'],s:'part',ev:['Phụ thuộc VClinic; cần xác nhận với nhà cung cấp','Depends on VClinic; confirm with vendor']},
+  {k:'md4',t:['An toàn tiêm chủng: giám sát chuỗi lạnh có bằng chứng','Immunisation safety: evidenced cold-chain monitoring'],auto:()=>({s:'pass',ev:{vi:`Cảm biến IoMT liên tục; ${STATE.coldAlerts} sự cố được cảnh báo và ghi nhật ký`,en:`Continuous IoMT sensing; ${STATE.coldAlerts} excursions alerted and logged`}})}]},
+ {id:'sec',t:['An ninh thông tin & chuẩn quốc tế (tham chiếu)','Information security & international standards (reference)'],eff:['ISO/IEC 27001, 27701, 42001 · HL7 FHIR R4/SMART · OWASP Top 10 cho ứng dụng LLM · HIPAA (tham chiếu xuất khẩu)','ISO/IEC 27001, 27701, 42001 · HL7 FHIR R4/SMART · OWASP Top 10 for LLM apps · HIPAA (export reference)'],items:[
+  {k:'s1',t:['Toàn vẹn nhật ký, chống chối bỏ','Log integrity and non-repudiation'],auto:async()=>{const r=await verifyChain(true);return {s:r.ok?'pass':'gap',ev:r.ok?{vi:'SHA-256 chuỗi băm xác minh thành công',en:'SHA-256 hash chain verified'}:{vi:'Phát hiện sửa đổi nhật ký',en:'Log tampering detected'}}}},
+  {k:'s2',t:['Mã hóa khi lưu và khi truyền; quản lý khóa','Encryption at rest and in transit; key management'],s:'part',ev:['Thiết kế AES-256/TLS 1.3, Vault/HSM; chưa kiểm định','Designed AES-256/TLS 1.3, Vault/HSM; not yet audited']},
+  {k:'s3',t:['Phân quyền theo vai trò và mục đích, đặc quyền tối thiểu','Role- and purpose-based access, least privilege'],auto:()=>({s:'part',ev:{vi:`RBAC 5 vai trò, mặc định từ chối, tách quyền hệ thống / chuyên môn; điểm chặn trung tâm + kiểm tra trong hàm; ${STATE.denied} lượt bị từ chối, ${STATE.chain.filter(r=>r.type==='ACCESS_DENIED').length} đã ghi nhật ký. Còn “Một phần”: đang thực thi ở trình duyệt, bản thật phải thực thi ở máy chủ (Keycloak + OPA), SSO, MFA cho tài khoản đặc quyền.`,en:`5-role RBAC, deny by default, system vs clinical duties separated; central enforcement point + in-function checks; ${STATE.denied} denials, ${STATE.chain.filter(r=>r.type==='ACCESS_DENIED').length} logged. Still “Partial”: enforced in the browser; production must enforce server-side (Keycloak + OPA), SSO, MFA for privileged accounts.`}})},
+  {k:'s7',t:['Định danh người dùng duy nhất, tự đăng xuất, khóa khi đăng nhập sai (HIPAA §164.312(a)(2), ISO/IEC 27001:2022 A.8.5)','Unique user IDs, automatic logoff, lockout on failed sign-in (HIPAA §164.312(a)(2), ISO/IEC 27001:2022 A.8.5)'],auto:()=>{const pl=AUTH.policy();return {s:'part',ev:{vi:`Tài khoản riêng từng người; PBKDF2-SHA256 ${pl.iter.toLocaleString('vi-VN')} vòng; khóa ${pl.lockSec}s sau ${pl.maxFail} lần sai; tự đăng xuất sau ${AUTH.idleMin()} phút; ${STATE.chain.filter(r=>r.type==='LOGIN_FAIL').length} lần đăng nhập sai đã ghi nhật ký. Thiếu: MFA, chính sách mật khẩu, quản lý phiên phía máy chủ.`,en:`Individual accounts; PBKDF2-SHA256 ${pl.iter.toLocaleString('en-US')} iterations; ${pl.lockSec}s lock after ${pl.maxFail} failures; auto sign-out after ${AUTH.idleMin()} min; ${STATE.chain.filter(r=>r.type==='LOGIN_FAIL').length} failed sign-ins logged. Missing: MFA, password policy, server-side session management.`}}}},
+  {k:'s4',t:['Chống prompt injection, lọc đầu vào/ra (OWASP LLM)','Prompt-injection defence, I/O filtering (OWASP LLM)'],s:'part',ev:['Guardrails + A3 độc lập; cần red-team định kỳ','Guardrails + independent A3; periodic red-teaming needed']},
+  {k:'s5',t:['Hệ thống quản lý AI (ISO/IEC 42001)','AI management system (ISO/IEC 42001)'],s:'gap',ev:['Chưa triển khai; mục tiêu sau P2','Not started; target after P2']},
+  {k:'s6',t:['Chuẩn liên thông HL7 FHIR R4 cho dữ liệu lâm sàng','HL7 FHIR R4 interoperability for clinical data'],auto:()=>({s:'pass',ev:{vi:`IoMT phát ${IO.msgs} bản tin FHIR Observation (LOINC, UCUM)`,en:`IoMT emitted ${IO.msgs} FHIR Observations (LOINC, UCUM)`}})}]}
+];
+const CP={st:{},ev:{},classified:0,agentAns:{},ran:false};
+FW.forEach(f=>f.items.forEach(it=>{CP.st[it.k]=it.s||'part';if(it.ev)CP.ev[it.k]={vi:it.ev[0],en:it.ev[1]}}));
+const STN={pass:['Đạt','Pass'],part:['Một phần','Partial'],gap:['Thiếu','Gap'],na:['N/A','N/A']};
+async function runAuto(quiet){for(const f of FW)for(const it of f.items)if(it.auto){const r=await it.auto();CP.st[it.k]=r.s;CP.ev[it.k]=r.ev}CP.ran=true;renderCompliance();if(quiet)return;
+  await logEvent('COMPLIANCE_RUN','Compliance engine · '+who(),`Kiểm tra tự động: ${scoreOf().pct}% sẵn sàng`,`Automated check: ${scoreOf().pct}% ready`);toast('Đã chạy kiểm tra tự động','Automated checks completed');}
+function scoreOf(fw){const items=(fw?[fw]:FW).flatMap(f=>f.items).filter(it=>CP.st[it.k]!=='na');let p=0;items.forEach(it=>{p+=CP.st[it.k]==='pass'?1:CP.st[it.k]==='part'?.5:0});
+  const c=k=>(fw?[fw]:FW).flatMap(f=>f.items).filter(it=>CP.st[it.k]===k).length;return {pct:items.length?Math.round(p/items.length*100):0,pass:c('pass'),part:c('part'),gap:c('gap'),na:c('na')}}
+function renderRing(){const el=$('#cp-ring');if(!el)return;const s=scoreOf();const C=2*Math.PI*50;const col=s.pct>=80?'var(--green)':s.pct>=60?'var(--amber)':'var(--red)';
+  el.innerHTML=`<circle cx="60" cy="60" r="50" fill="none" style="stroke:var(--bar)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" style="stroke:${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*s.pct/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" style="fill:var(--text)">${s.pct}%</text>`;
+  $('#ov-comp').textContent=s.pct+'%';}
+function renderCompliance(){
+  const s=scoreOf();renderRing();
+  $('#cp-sum').innerHTML=`<div class="row" style="gap:6px;margin-bottom:6px"><span class="badge b-ok">${L('Đạt','Pass')} ${s.pass}</span><span class="badge b-warn">${L('Một phần','Partial')} ${s.part}</span><span class="badge b-bad">${L('Thiếu','Gap')} ${s.gap}</span><span class="badge b-mute">N/A ${s.na}</span></div>`+
+    (CP.ran?L('Đã chạy kiểm tra tự động trên trạng thái hiện tại của demo.','Automated checks ran against the current demo state.'):L('Bấm “Chạy kiểm tra tự động” để đánh giá các mục AUTO trên trạng thái thật của demo.','Click “Run automated checks” to evaluate AUTO items against the live demo state.'))+
+    `<div class="muted" style="margin-top:6px">${L('Điểm = (Đạt + 0,5 × Một phần) / số mục áp dụng.','Score = (Pass + 0.5 × Partial) / applicable items.')}</div>`;
+  $('#cp-bars').innerHTML=FW.map(f=>{const x=scoreOf(f);return `<div class="dim" style="grid-template-columns:minmax(140px,1fr) 1.2fr 44px"><span>${L(f.t[0].split('·')[0],f.t[1].split('·')[0])}</span><div class="bar"><i style="width:${x.pct}%;background:${x.pct>=80?'var(--green)':x.pct>=60?'var(--amber)':'var(--red)'}"></i></div><b>${x.pct}%</b></div>`}).join('');
+  $('#cp-fw').innerHTML=FW.map((f,fi)=>{const x=scoreOf(f);return `<details class="cfw" ${fi<2?'open':''}><summary><span><span class="ttl">${L(f.t[0],f.t[1])}</span><br><span class="small muted">${L(f.eff[0],f.eff[1])}</span></span><span class="badge ${x.pct>=80?'b-ok':x.pct>=60?'b-warn':'b-bad'}">${x.pct}%</span></summary>`+
+    f.items.map(it=>`<div class="citem"><div><b>${L(it.t[0],it.t[1])}</b>${it.auto?'<span class="auto">AUTO</span>':''}<div class="ev">${CP.ev[it.k]?B2(CP.ev[it.k]):''}</div></div><div class="stsel" data-k="${it.k}">${['pass','part','gap','na'].map(k=>`<button class="${k} ${CP.st[it.k]===k?'on':''}" ${P('cp.edit.'+f.id)} data-s="${k}">${L(STN[k][0],STN[k][1])}</button>`).join('')}</div></div>`).join('')+'</details>'}).join('');
+  $$('#cp-fw .stsel button').forEach(b=>b.onclick=()=>{if(!AUTH.can(b.dataset.perm))return deny(b.dataset.perm);CP.st[b.parentElement.dataset.k]=b.dataset.s;const open=$$('#cp-fw details').map(d=>d.open);renderCompliance();$$('#cp-fw details').forEach((d,i)=>d.open=open[i])});
+  renderQuiz();
+}
+/* risk classification quiz */
+const AGENTS_CP=[['A1','Lễ tân & Đặt lịch','Front desk & Booking'],['A3','Sàng lọc dấu hiệu nguy hiểm','Red-flag screening'],['A4','Đồng hành sau khám','Post-visit companion'],['A5','Lịch tiêm chủng','Immunisation'],['B1','Tóm tắt trước khám','Pre-visit summary'],['B3','Kiểm tra liều nhi','Pediatric dose check']];
+const PRESET={A1:[0,0,1,0],A3:[1,0,1,1],A4:[1,0,1,0],A5:[1,0,1,0],B1:[1,0,0,0],B3:[1,0,0,0]};
+const QS=[[['Đầu ra có yếu tố y khoa (triệu chứng, thuốc, tiêm chủng)?','Does the output contain medical content (symptoms, drugs, vaccines)?'],[['Không','No'],['Có','Yes']]],[['AI tự đưa ra quyết định chẩn đoán/điều trị không cần người duyệt?','Does the AI make diagnostic/treatment decisions without human review?'],[['Không','No'],['Có','Yes']]],[['Người nhận trực tiếp là phụ huynh (không qua nhân viên)?','Is the direct recipient a parent (not staff)?'],[['Không','No'],['Có','Yes']]],[['Lỗi có thể làm chậm xử trí cấp cứu ở trẻ?','Could an error delay emergency care for a child?'],[['Không','No'],['Có','Yes']]]];
+function renderQuiz(){const sel=$('#cp-agent');if(!sel.options.length)sel.innerHTML=AGENTS_CP.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]} / ${a[2]}</option>`).join('');
+  const ag=sel.value;if(!CP.agentAns[ag])CP.agentAns[ag]=[...PRESET[ag]];const ans=CP.agentAns[ag];
+  $('#cp-quiz').innerHTML=QS.map((q,i)=>`<div class="q"><div class="small"><b>${i+1}.</b> ${L(q[0][0],q[0][1])}</div><div class="opts">${q[1].map((o,j)=>`<button ${P('cp.classify')} data-q="${i}" data-a="${j}" class="${ans[i]===j?'on':''}">${L(o[0],o[1])}</button>`).join('')}</div></div>`).join('');
+  $$('#cp-quiz .opts button').forEach(b=>b.onclick=()=>{if(!AUTH.can('cp.classify'))return deny('cp.classify');CP.agentAns[ag][+b.dataset.q]=+b.dataset.a;renderQuiz()});
+  const [med,auto,direct,emerg]=ans;let lvl,cls,txt;
+  if(auto){lvl=['CAO – phải phân loại lại','HIGH – must re-classify'];cls='b-bad';txt=['AI tự quyết lâm sàng vượt thiết kế KinderAgent (không có L4). Nếu thật sự cần: đánh giá sự phù hợp, quản lý rủi ro, giám sát con người theo NĐ 142/2026; cân nhắc quy định trang thiết bị y tế.','Autonomous clinical decisions exceed the KinderAgent design (no L4). If truly needed: conformity assessment, risk management and human oversight per Decree 142/2026; consider medical-device rules.']}
+  else if(med&&(direct||emerg)){lvl=['TRUNG BÌNH – kiểm soát chặt','MEDIUM – tight controls'];cls='b-warn';txt=['Bắt buộc EvalAI Trust Gate, bác sĩ duyệt nội dung lâm sàng, quy tắc chặn nhi, nhật ký và minh bạch AI. Không mặc nhiên là rủi ro cao theo QĐ 33/2026, nhưng phải lưu bằng chứng quản trị rủi ro.','EvalAI Trust Gate, doctor review of clinical content, pediatric block rules, logs and AI transparency are mandatory. Not high-risk by default under Decision 33/2026, but risk-management evidence must be kept.']}
+  else if(med){lvl=['TRUNG BÌNH – hỗ trợ nhân viên','MEDIUM – staff-facing'];cls='b-info';txt=['Đầu ra chỉ tới nhân viên y tế. Cần EvalAI chấm điểm, hiển thị nguồn, theo dõi automation bias.','Output reaches clinicians only. Needs EvalAI scoring, visible sources, automation-bias monitoring.']}
+  else{lvl=['THẤP','LOW'];cls='b-ok';txt=['Nội dung hành chính. Áp dụng minh bạch AI, nhật ký, quyền chuyển người thật.','Administrative content. Apply AI transparency, logging and human handoff.']}
+  $('#cp-risk').innerHTML=`<div class="riskbox" style="background:var(--card2);border:1px solid var(--line)"><div class="row"><span class="small muted">${L('Kết quả tự phân loại','Self-classification result')}:</span><span class="badge ${cls}">${L(lvl[0],lvl[1])}</span></div><div class="small" style="margin-top:6px">${L(txt[0],txt[1])}</div><div class="row" style="margin-top:8px"><button class="btn sm p" id="cp-save" ${P('cp.classify')}>${L('Lưu hồ sơ phân loại','Save classification record')}</button><span class="small muted">${L('Đã lưu','Saved')}: ${CP.classified}/6</span></div></div>`;
+  $('#cp-save').onclick=async()=>{if(!AUTH.can('cp.classify'))return deny('cp.classify');if(!CP.saved)CP.saved={};if(!CP.saved[ag]){CP.saved[ag]=1;CP.classified++}
+    await logEvent('AI_RISK_CLASSIFY','Clinical AI Board · '+who(),`${ag}: ${lvl[0]}`,`${ag}: ${lvl[1]}`);toast(`Đã lưu phân loại ${ag} vào nhật ký`,`Saved ${ag} classification to the audit log`);
+    const it=FW[0].items[0];const r=it.auto();CP.st[it.k]=r.s;CP.ev[it.k]=r.ev;renderCompliance();};
+}
+$('#cp-agent').onchange=renderQuiz;
+$('#cp-run').onclick=()=>{if(!AUTH.can('cp.run'))return deny('cp.run');runAuto(false)};
+$('#cp-copy').onclick=async()=>{if(!AUTH.can('cp.export'))return deny('cp.export');const rep={generated:new Date().toISOString(),scope:'KinderAgent pilot (synthetic demo)',score:scoreOf(),frameworks:FW.map(f=>({framework:f.t[1],score:scoreOf(f).pct,items:f.items.map(it=>({item:it.t[1],status:CP.st[it.k],evidence:CP.ev[it.k]?CP.ev[it.k].en:null,auto:!!it.auto}))})),aiRiskClassified:CP.saved||{},exportedBy:who(),disclaimer:'Self-assessment; not legal advice; verify citations against the Official Gazette.'};
+  try{await navigator.clipboard.writeText(JSON.stringify(rep,null,2));toast('Đã sao chép báo cáo JSON','JSON report copied')}catch(e){toast('Trình duyệt chặn clipboard','Clipboard blocked by the browser')}};
+
+/* ===================================================== KPI */
+const BIQ=[['Tỷ lệ không đến khám tuần này so với nền?','No-show rate this week vs baseline?'],['Agent nào bị chặn nhiều nhất và vì sao?','Which agent is blocked most, and why?'],['Tỷ lệ kê kháng sinh cho nhiễm khuẩn hô hấp trên tháng này?','Antibiotic rate for upper respiratory infections this month?']];
+const BIA=[['Tuần này tỷ lệ không đến khám là 9,8%, giảm 4,3 điểm % so với nền 8 tuần (14,1%). Đóng góp chính: nhắc đa kênh 24h và 2h trước giờ hẹn, đổi lịch tự phục vụ. (Giả lập; truy vấn Gold.kpi_appointments)','No-show rate is 9.8% this week, down 4.3 points from the 8-week baseline (14.1%). Main drivers: multi-channel reminders 24 h and 2 h before, self-service rescheduling. (Synthetic; query on Gold.kpi_appointments)'],['A4 Đồng hành sau khám có tỷ lệ CONDITIONAL trở xuống cao nhất (31%). Nguyên nhân: H2 (số liệu không nguồn) và H3 (lệch kịch bản). Đề xuất: bổ sung 6 kịch bản theo dõi còn thiếu. (Giả lập)','A4 Post-visit companion has the highest CONDITIONAL-or-below rate (31%). Causes: H2 (unsourced statistics) and H3 (script deviation). Recommendation: add the 6 missing follow-up scripts. (Synthetic)'],['Tháng này 18% ca nhiễm khuẩn hô hấp trên được kê kháng sinh (giả lập). Ban chuyên môn cần rà soát 20 bệnh án ngẫu nhiên theo SOP; C5 đã chuẩn bị danh sách.','18% of upper respiratory infection visits received antibiotics this month (synthetic). The clinical board should audit 20 random records against SOP; C5 has prepared the list.']];
+let biIdx=-1;
+function renderKPI(){
+  $('#kpis').innerHTML=[[['Phản hồi chat (trung vị)','Chat response (median)'],'42s',['nền 18 phút','baseline 18 min'],'up'],[['Tỷ lệ không đến khám','No-show rate'],'9.8%',['nền 14,1%','baseline 14.1%'],'up'],[['Tái khám đúng hẹn','Follow-up on time'],'71%',['nền 58%','baseline 58%'],'up'],[['Nháp bác sĩ sửa','Drafts edited by doctors'],'23%',['theo dõi automation bias','automation-bias watch'],'muted']].map(x=>`<div class="card kpi"><div class="l">${L(x[0][0],x[0][1])}</div><div class="v">${x[1]}</div><div class="d ${x[3]}">${L(x[2][0],x[2][1])}</div></div>`).join('');
+  $('#mpvs-agents').innerHTML=[['A1 Booking',94],['A5 Immunisation',90],['B1 Pre-visit summary',89],['B5 Parent leaflets',84],['A4 Post-visit',76],['C1 Marketing',71]].map(x=>`<div class="dim"><span>${x[0]}</span><div class="bar"><i style="width:${x[1]}%;background:${x[1]>=85?'var(--green)':x[1]>=70?'var(--blue)':'var(--amber)'}"></i></div><b>${x[1]}</b></div>`).join('')+`<div class="small muted" style="margin-top:6px">${L('A4 thấp nhất do câu hỏi mở về diễn tiến bệnh, đúng thiết kế: phần lớn vào hàng đợi bác sĩ.','A4 scores lowest because of open questions about disease course; by design most go to the doctor queue.')}</div>`;
+  $('#bi-q').innerHTML=BIQ.map((q,i)=>`<option value="${i}">${esc(tr(q[0],q[1]))}</option>`).join('');
+}
+$('#bi-go').onclick=async()=>{if(!AUTH.can('kpi.ask'))return deny('kpi.ask');biIdx=+$('#bi-q').value;$('#bi-a').textContent=tr('C6 đang truy vấn Gold…','C6 querying Gold…');await sleep(500);rerenderText()};
+
+/* ===================================================== roadmap & router */
+function renderRoadmap(){
+  $('#tl').innerHTML=[['P0 · 0–3',['Nền móng dữ liệu','Data foundations'],[['Ban AI lâm sàng, API VClinic','Clinical AI Board, VClinic API'],['KPI nền 8 tuần, DPIA','8-week baseline, DPIA'],['Data Master v1, CRM','Data Master v1, CRM'],['Edge v0, PedEval-VN 300 ca','Edge v0, PedEval-VN 300 cases']]],['P1 · 3–9',['Pilot 2 cơ sở','2-site pilot'],[['6 agent ưu tiên','6 priority agents'],['EvalAI Trust Gate inline','Inline EvalAI Trust Gate'],['POC E1–E3 có đối chứng','Controlled POC E1–E3'],['Tiêu chí GO của EvalAI','EvalAI GO criteria']]],['P2 · 9–18',['Đóng gói và nhân bản','Package and replicate'],[['Clinic-in-a-box v1','Clinic-in-a-box v1'],['Cơ sở 3–5','Sites 3–5'],['LoRA mô hình open-weight','Open-weight LoRA'],['Consent ledger đa bên','Multi-party consent ledger']]],['P3 · 18–36',['Cấp phép và gọi vốn','License and raise'],[['SaaS cho phòng khám ngoài','SaaS for external clinics'],['10–15 cơ sở','10–15 sites'],['Công bố bằng chứng','Publish evidence'],['Series A','Series A']]]].map(p=>`<div class="ph"><span class="t">${p[0]} ${L('tháng','months')}</span><b>${L(p[1][0],p[1][1])}</b><ul>${p[2].map(x=>`<li>${L(x[0],x[1])}</li>`).join('')}</ul></div>`).join('');
+  $('#ft').innerHTML=`<tr><th>${L('Nền tảng','Platform')}</th><th>${L('Tinh chỉnh','Fine-tuning')}</th><th>${L('Hàm ý','Implication')}</th></tr>`+[['Claude','b-bad',['Không có','None'],['API không cung cấp; đường Bedrock (Claude 3 Haiku) đã đóng','Not offered by the API; Bedrock route (Claude 3 Haiku) closed'],['Dùng qua RAG, Skills, MCP','Use via RAG, Skills, MCP']],['OpenAI','b-warn',['Đang dừng dần','Winding down'],['Không nhận người dùng mới; GPT-4.1 ngừng 14/01/2027','Closed to new users; GPT-4.1 retires 14/01/2027'],['Không xây chiến lược dài hạn','No long-term bet']],['Gemini','b-warn',['Hạn chế','Limited'],['SFT dòng 2.5; chưa có cho 3.x','SFT on 2.5 family; none for 3.x'],['Chỉ thử nghiệm','Experiments only']],['Open-weight','b-ok',['Chủ động','In control'],['LoRA/SFT/DPO on-prem hoặc GPU VN','LoRA/SFT/DPO on-prem or VN GPUs'],['Lớp mô hình sở hữu riêng','Owned model layer']]].map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="badge ${r[1]}">${L(r[2][0],r[2][1])}</span> ${L(r[3][0],r[3][1])}</td><td>${L(r[4][0],r[4][1])}</td></tr>`).join('');
+  const lv=$('#rt-level').value||'2',tk=$('#rt-task').value||'0';
+  $('#rt-level').innerHTML=[['4','Cấp 4 – PHI định danh','Level 4 – identifiable PHI'],['3','Cấp 3 – giả danh','Level 3 – pseudonymised'],['2','Cấp 2 – khử định danh','Level 2 – de-identified'],['1','Cấp 1 – công khai','Level 1 – public']].map(o=>`<option value="${o[0]}" ${o[0]===lv?'selected':''}>${esc(tr(o[1],o[2]))}</option>`).join('');
+  $('#rt-task').innerHTML=[['Phân loại ý định / mức khẩn','Intent / urgency classification'],['Soạn tài liệu giáo dục phụ huynh','Parent education content'],['Tóm tắt hồ sơ','Record summarisation'],['Tác tử kiểm chứng EvalAI','EvalAI verification agent']].map((o,i)=>`<option value="${i}" ${String(i)===tk?'selected':''}>${esc(tr(o[0],o[1]))}</option>`).join('');
+  route();
+}
+function route(){const l=+$('#rt-level').value,t=+$('#rt-task').value;let m,why;
+  if(l>=3){m=['Mô hình open-weight nội bộ (vLLM tại edge Hub) + LoRA “kinder-vi”','Local open-weight model (vLLM at the edge hub) + “kinder-vi” LoRA'];why=[`Dữ liệu cấp ${l} không rời hạ tầng KinderHealth/Cloud VN. Không gọi API nước ngoài.`,`Level-${l} data never leaves KinderHealth/Vietnam cloud. No foreign API calls.`]}
+  else if(t===3){m=['Claude (suy luận chính) + GPT (kiểm tra chéo) theo kiến trúc EvalAI L3','Claude (primary reasoning) + GPT (cross-check) per EvalAI L3'];why=['Chỉ nhận claim đã khử định danh; ưu tiên tra cứu nguồn xác định (DOI/PMID, văn bản luật) để giảm thiên lệch tự đánh giá.','Receives de-identified claims only; prefers deterministic lookups (DOI/PMID, legal texts) to reduce self-preference bias.']}
+  else if(t===0){m=['Bộ phân loại nhỏ fine-tune (PhoBERT / open-weight 3–8B) tại edge','Small fine-tuned classifier (PhoBERT / 3–8B open-weight) at the edge'];why=['Độ trễ thấp, chi phí thấp, chạy cả khi mất mạng; A3 không phụ thuộc LLM chính.','Low latency and cost, works offline; A3 does not depend on the main LLM.']}
+  else{m=['Frontier qua AI Gateway (Claude / Gemini / GPT, chọn theo PedEval-VN định kỳ)','Frontier via AI Gateway (Claude / Gemini / GPT, chosen by periodic PedEval-VN runs)'];why=[`Dữ liệu cấp ${l}, đã lọc PII và DPIA. RAG có phiên bản + Skills + MCP; không phụ thuộc tinh chỉnh mô hình đóng.`,`Level-${l} data, PII-filtered, DPIA done. Versioned RAG + Skills + MCP; no reliance on closed-model fine-tuning.`]}
+  $('#rt-out').innerHTML=`<b>→ ${L(esc(m[0]),esc(m[1]))}</b>\n${L(esc(why[0]),esc(why[1]))}\n${L('Mọi đầu ra y khoa vẫn đi qua EvalAI Trust Gate.','Every medical output still passes the EvalAI Trust Gate.')}`;}
+$('#rt-level').onchange=$('#rt-task').onchange=()=>{if(!AUTH.can('roadmap.router'))return deny('roadmap.router');route()};
+
+/* ===================================================== users & access control (admin) */
+const SEC_EV=['LOGIN','LOGIN_FAIL','LOGIN_DENY','LOGOUT','ACCESS_DENIED','ROLE_CHANGE','ACCOUNT_LOCK','ACCOUNT_UNLOCK','CONFIG_CHANGE','STAFF_ASSIGN','SECURITY_TEST'];
+function renderUsers(){if(!AUTH.can('sys.users')){$('#usr-tbl').innerHTML='';$('#usr-sec').innerHTML='';$('#usr-ev').innerHTML='';$('#usr-mx').innerHTML='';return}
+  const me=AUTH.user().u,fmt=t=>t?new Date(t).toLocaleString(LANG==='en'?'en-GB':'vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'—';
+  $('#usr-tbl').innerHTML=`<tr><th>${L('Tài khoản','Account')}</th><th>${L('Họ tên','Name')}</th><th>${L('Vai trò','Role')}</th><th>${L('Trạng thái','Status')}</th><th>${L('Đăng nhập gần nhất','Last sign-in')}</th><th>${L('Thao tác','Action')}</th></tr>`+
+   AUTH.listUsers().map(x=>{const self=x.u===me,locked=x.lockedUntil>Date.now();
+    return `<tr><td class="mono">${esc(x.u)}${self?` <span class="badge b-mute">${L('bạn','you')}</span>`:''}</td><td>${esc(x.name)}</td>
+     <td><select data-role-of="${esc(x.u)}" ${P('sys.users')} ${self?'disabled':''} aria-label="role">${['admin','ceo','doctor','staff'].map(r=>`<option value="${r}" ${x.role===r?'selected':''}>${esc(tr(ROLE_LBL[r][0],ROLE_LBL[r][1]))}</option>`).join('')}</select></td>
+     <td>${!x.active?`<span class="badge b-bad">${L('Đã khóa','Disabled')}</span>`:locked?`<span class="badge b-warn">${L('Tạm khóa (sai mật khẩu)','Temp. locked (failed sign-ins)')}</span>`:`<span class="badge b-ok">${L('Hoạt động','Active')}</span>`}${x.fails?` <span class="small muted">${x.fails} ${L('lần sai','fails')}</span>`:''}</td>
+     <td class="small">${fmt(x.lastLogin)}</td>
+     <td>${self?`<span class="small muted">${L('Không tự khóa','Cannot lock self')}</span>`:`<button class="btn sm ${x.active?'r':'g'}" ${P('sys.users')} data-act="${esc(x.u)}" data-on="${x.active&&!locked?0:1}">${x.active&&!locked?L('Khóa','Disable'):L('Mở khóa','Enable')}</button>`}</td></tr>`}).join('');
+  const msg={self:['Không thể đổi vai trò / khóa chính mình','You cannot change or disable your own account'],lastadmin:['Phải còn ít nhất một quản trị viên hoạt động','At least one active administrator is required'],deny:['Không có quyền','Permission denied'],bad:['Dữ liệu không hợp lệ','Invalid input']};
+  $$('#usr-tbl [data-role-of]').forEach(sel=>sel.onchange=async()=>{const r=await AUTH.setRole(sel.dataset.roleOf,sel.value);if(r!=='ok')toast(msg[r][0],msg[r][1]);else toast('Đã đổi vai trò '+sel.dataset.roleOf,'Role changed for '+sel.dataset.roleOf);renderUsers()});
+  $$('#usr-tbl [data-act]').forEach(b=>b.onclick=async()=>{const r=await AUTH.setActive(b.dataset.act,b.dataset.on==='1');if(r!=='ok')toast(msg[r][0],msg[r][1]);renderUsers()});
+  const pl=AUTH.policy();
+  $('#usr-sec').innerHTML=`<div class="row" style="margin-bottom:8px"><label for="usr-idle" style="margin:0">${L('Tự đăng xuất khi không hoạt động','Automatic sign-out when idle')}</label><select id="usr-idle" ${P('sys.config')}>${[5,10,15,30].map(m=>`<option value="${m}" ${AUTH.idleMin()===m?'selected':''}>${m} ${tr('phút','min')}</option>`).join('')}</select></div>
+   <ul class="small" style="margin:0;padding-left:18px"><li>${L(`Băm mật khẩu PBKDF2-SHA256, ${pl.iter.toLocaleString('vi-VN')} vòng, muối riêng từng tài khoản; so sánh thời gian hằng.`,`Passwords hashed with PBKDF2-SHA256, ${pl.iter.toLocaleString('en-US')} iterations, per-account salt; constant-time compare.`)}</li>
+   <li>${L(`Khóa tạm ${pl.lockSec} giây sau ${pl.maxFail} lần sai; thông báo lỗi chung để không lộ tài khoản tồn tại.`,`${pl.lockSec}-second lock after ${pl.maxFail} failures; generic error message prevents account enumeration.`)}</li>
+   <li>${L('Phiên chỉ giữ trong bộ nhớ; tải lại trang là phải đăng nhập lại.','Session lives in memory only; reloading the page requires signing in again.')}</li>
+   <li>${L('Mọi đăng nhập, từ chối truy cập, đổi vai trò, phân công đều ghi vào chuỗi băm.','Every sign-in, denial, role change and assignment is written to the hash chain.')}</li></ul>
+   <div class="disclaimer" style="margin:10px 0 0">${L('Giới hạn: đây là kiểm soát phía trình duyệt để minh họa. Người có quyền mở DevTools có thể đọc mã nguồn. Bản triển khai phải xác thực, phân quyền và lọc dữ liệu ở máy chủ, chỉ trả về dữ liệu đúng quyền.','Limitation: browser-side controls for illustration. Anyone with DevTools can read the source. Production must authenticate, authorise and filter data server-side, returning only data the role may see.')}</div>`;
+  $('#usr-idle').onchange=async e=>{const r=await AUTH.setIdle(e.target.value);if(r==='ok')toast('Đã lưu cấu hình phiên','Session setting saved');else toast(msg[r][0],msg[r][1])};
+  const ev=STATE.chain.filter(r=>SEC_EV.includes(r.type)).slice(-10).reverse();
+  $('#usr-ev').innerHTML=`<tr><th>${L('Thời điểm','Time')}</th><th>${L('Sự kiện','Event')}</th><th>${L('Chi tiết','Detail')}</th></tr>`+(ev.length?ev.map(r=>`<tr><td class="small">${r.ts.slice(11,19)}</td><td><span class="badge ${/FAIL|DENI|LOCK$|TEST/.test(r.type)?'b-bad':'b-info'}">${esc(r.type)}</span></td><td class="small">${B2(r.detail)}</td></tr>`).join(''):`<tr><td colspan="3" class="muted small">—</td></tr>`);
+  const M=AUTH.matrix(),RL=['admin','ceo','doctor','staff','guest'];
+  const vrow=v=>`<tr><td>${L('Xem: '+VIEW_LBL[v][0],'View: '+VIEW_LBL[v][1])}</td>${RL.map(r=>{const has=M[r].views.includes(v);const asg=r==='staff'&&ASSIGN_ALL.includes(v);
+     return `<td>${has?(r==='guest'&&v==='overview'?`<span class="a">${L('rút gọn','limited')}</span>`:'<span class="y">✓</span>'):asg?`<span class="a">${L('nếu được giao','if assigned')}</span>`:'<span class="n">—</span>'}</td>`}).join('')}</tr>`;
+  const prow=p=>`<tr><td>${L(PERM_LBL[p][0],PERM_LBL[p][1])}</td>${RL.map(r=>`<td>${M[r].perms.includes(p)?'<span class="y">✓</span>':'<span class="n">—</span>'}</td>`).join('')}</tr>`;
+  $('#usr-mx').innerHTML=`<tr><th>${L('Quyền','Right')}</th>${RL.map(r=>`<th>${L(ROLE_LBL[r][0],ROLE_LBL[r][1])}</th>`).join('')}</tr>`+VIEWS.map(vrow).join('')+`<tr><td colspan="6" style="background:var(--card2)"><b>${L('Thao tác','Actions')}</b></td></tr>`+Object.keys(PERM_LBL).map(prow).join('');
+}
+/* ===================================================== staff assignment (owner / doctor) */
+function renderAssign(){const el=$('#asg-list');const me=AUTH.user();
+  if(!me||!(AUTH.can('staff.assign.all')||AUTH.can('staff.assign.clinical'))){el.innerHTML='';return}
+  const list=AUTH.staffList();
+  el.innerHTML=list.length?list.map(st=>`<div class="card" style="margin-bottom:12px"><h3><span>${esc(st.name)} <span class="mono muted">${esc(st.u)}</span></span>${st.active?'':`<span class="badge b-bad">${L('Tài khoản bị khóa','Account disabled')}</span>`}</h3>
+     <div class="small muted">${L('Luôn thấy: Tổng quan. Mọi mục được giao đều ở chế độ chỉ xem.','Always sees: Overview. All assigned modules are view-only.')}</div>
+     <div class="asg">${ASSIGN_ALL.map(v=>{const cur=st.assign[v],ok=AUTH.canAssign(v,cur);
+       const by=cur?`<div class="small muted">${L('giao bởi','by')} ${esc(cur.byU)} (${L(ROLE_LBL[cur.by][0],ROLE_LBL[cur.by][1])})</div>`:'';
+       const why=!ok?`<div class="small muted">🔒 ${cur&&cur.by==='ceo'?L('do chủ phòng khám giao','set by the clinic owner'):L('ngoài phạm vi phân công của bạn','outside your assignment scope')}</div>`:'';
+       return `<label class="${ok?'':'off'}"><input type="checkbox" data-st="${esc(st.u)}" data-v="${v}" ${cur?'checked':''} ${ok?'':'disabled'}><span>${L(VIEW_LBL[v][0],VIEW_LBL[v][1])}${by}${why}</span></label>`}).join('')}</div></div>`).join('')
+   :`<div class="card muted small">${L('Chưa có tài khoản nhân viên.','No staff accounts.')}</div>`;
+  $$('#asg-list input[data-st]').forEach(cb=>cb.onchange=async()=>{const r=await AUTH.assign(cb.dataset.st,cb.dataset.v,cb.checked);
+    if(r!=='ok'){toast('Không có quyền phân công mục này','You may not assign this module');}else toast('Đã cập nhật phân công','Assignment updated');renderAssign()});
+}
+
+/* ===================================================== language-dependent text rerender */
+function rerenderText(){
+  $('#scribe-src').textContent=tr(SCRIBE.vi,SCRIBE.en);
+  if(scribeDone&&!STATE.b2off)$('#scribe-out').textContent=tr(SCRIBE_OUT.vi,SCRIBE_OUT.en);
+  if(piiDone)$('#pii-out').textContent=piiDone+'\n\n'+tr('→ Tuổi và cân nặng được giữ vì cần cho tư vấn; ngày sinh bị bỏ vì tuổi đã đủ. Mã giả danh #7f3a chỉ ánh xạ ngược được tại edge.','→ Age and weight are kept because advice needs them; date of birth is dropped since age suffices. Pseudonym #7f3a can only be reversed at the edge.');
+  if(biIdx>=0)$('#bi-a').textContent=tr(BIA[biIdx][0],BIA[biIdx][1]);
+  renderQueue();renderKPI();renderRoadmap();renderGrowth();drawIo();renderFamily();if(biIdx>=0)$('#bi-q').value=biIdx;
+  if(AUTH.user()){renderArch();renderChips();renderUsers();renderAssign();renderRoleBar();renderUserChip();if(!$('#umenu').classList.contains('hidden'))renderUserMenu();if(AUTH.canView('compliance'))renderCompliance()}
+}
+
+/* ===================================================== init */
+(async()=>{
+  i18nInit();
+  const th=store.get('ka-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  const lg=store.get('ka-lang')||'vi';
+  if(store.get('ka-col')==='1'&&!mq.matches)$('#app').classList.add('collapsed');
+  applyRole();                     // deny by default: everything concealed until sign-in
+  renderArch();initChat();initDoctor();renderMaster();renderCRM();renderPairs();initLogin();
+  setTheme(th);setLang(lg);
+  await renderConsent();await renderProv();
+  await logEvent('GENESIS','KinderAgent','Khởi tạo chuỗi nhật ký pilot (giả lập)','Pilot audit chain initialised (synthetic)');
+  await runAuto(true);$('#lu').focus();
+  setInterval(ioTick,1200);ioTick();
+})();
+</script>
+</body>
+</html>
